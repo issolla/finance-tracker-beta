@@ -1024,6 +1024,68 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
   .kpi-head { justify-content: space-between; }
 }
 
+/* Financial intelligence and household planner — responsive, theme-aware. */
+.fi-card + .fi-card, .fi-card { margin-bottom: 18px; }
+.fi-health { display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);gap:20px;align-items:center; }
+.fi-score-box { border:1px solid var(--ink-200);border-radius:14px;background:var(--bg-soft);padding:18px;text-align:center;min-width:0; }
+.fi-ring { --score:0;--tone:var(--brand);width:136px;aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:conic-gradient(var(--tone) calc(var(--score)*1%),var(--ink-200) 0);display:grid;place-items:center; }
+.fi-ring-inner { width:114px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;background:var(--bg-card); }
+.fi-ring-inner strong {font-size:2.5rem;line-height:1;font-weight:800;letter-spacing:-.06em;}
+.fi-ring-inner span {font-size:.78rem;color:var(--ink-500);}
+.fi-score-status {font-weight:700;font-size:1.05rem;}
+.fi-score-note,.fi-note {font-size:.8rem;color:var(--ink-500);margin-top:6px;overflow-wrap:anywhere;}
+.fi-metrics {display:grid;gap:13px;min-width:0;}
+.fi-metric-top {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.87rem;font-weight:650;}
+.fi-metric-text {font-size:.77rem;color:var(--ink-500);margin-top:3px;}
+.fi-track {height:7px;border-radius:10px;background:var(--ink-200);overflow:hidden;margin-top:5px;}
+.fi-track>i {display:block;height:100%;border-radius:10px;}
+.fi-history {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;}
+.fi-history-item {border:1px solid var(--ink-200);border-radius:10px;padding:9px;background:var(--bg-soft);min-width:0;}
+.fi-history-item span {font-size:.75rem;color:var(--ink-500);display:block;overflow-wrap:anywhere;}
+.fi-history-item strong {font-size:1.2rem;}
+.fi-details {border-top:1px solid var(--ink-200);margin-top:16px;padding-top:12px;font-size:.85rem;}
+.fi-details summary {font-weight:650;cursor:pointer;color:var(--brand);}
+.fi-details p {margin:8px 0;color:var(--ink-700);}
+.fi-insights {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.fi-insight {min-width:0;border:1px solid var(--ink-200);background:var(--bg-soft);padding:14px 15px;border-radius:12px;border-left:4px solid var(--brand);}
+.fi-insight[data-tone="good"] {border-left-color:var(--income);}
+.fi-insight[data-tone="warn"] {border-left-color:var(--amber);}
+.fi-insight[data-tone="bad"] {border-left-color:var(--expense);}
+.fi-insight h3 {font-size:.95rem;margin-bottom:5px;}
+.fi-insight p {font-size:.86rem;color:var(--ink-700);overflow-wrap:anywhere;}
+.fi-family-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;}
+.fi-family-kpi {background:var(--bg-soft);border:1px solid var(--ink-200);padding:12px;border-radius:12px;min-width:0;}
+.fi-family-kpi span {display:block;font-size:.76rem;color:var(--ink-500);}
+.fi-family-kpi strong {display:block;font-size:1.25rem;overflow-wrap:anywhere;}
+.fi-family-cols {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px;}
+.fi-family-cols section {min-width:0;}
+.fi-family-cols h3 {font-size:1rem;margin-bottom:4px;}
+.fi-family-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:7px;border-bottom:1px solid var(--ink-200);padding:10px 0;font-size:.88rem;overflow-wrap:anywhere;}
+.fi-family-row div:last-child {text-align:right;}
+.fi-family-row small {display:block;color:var(--ink-500);font-size:.75rem;}
+.fi-family-status {padding:12px;margin-top:12px;border-radius:10px;background:var(--bg-soft);font-size:.86rem;overflow-wrap:anywhere;}
+.fi-family-dialog {margin:auto;width:min(760px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;padding:24px;border:1px solid var(--ink-200);border-radius:20px;color:var(--ink-900);background:var(--bg-card);}
+.fi-family-dialog::backdrop {background:#0a152b99;backdrop-filter:blur(4px);}
+.fi-family-editor-section {margin:18px 0;}
+.fi-editor-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.fi-editor-heading h3 {font-size:1rem;}
+.fi-editor-row {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;border-bottom:1px solid var(--ink-200);padding:9px 0;}
+.fi-editor-row .field {margin:0;min-width:0;}
+.fi-editor-row .tx-action-btn {margin-bottom:4px;}
+.fi-form-actions {display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;margin-top:16px;}
+.fi-family-dialog .field input {width:100%;min-width:0;}
+@media(max-width:900px) {.fi-health{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);}.fi-family-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:760px) {
+ .fi-health,.fi-insights,.fi-family-cols {grid-template-columns:minmax(0,1fr);}
+ .fi-family-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .fi-family-dialog {width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:14px;}
+ .fi-editor-row {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .fi-editor-row .field:first-child {grid-column:1/-1;}
+ .fi-editor-row .tx-action-btn {grid-column:1/-1;justify-self:end;}
+ .fi-form-actions .btn {flex:1 1 auto;}
+}
+@media(max-width:380px){.fi-family-kpis{grid-template-columns:minmax(0,1fr);}}
+
 </style>
 </head>
 <body class="locked">
@@ -1058,7 +1120,7 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
         <button type="button" class="btn btn-ghost btn-sm" id="thisMonthBtn">This Month</button>
       </div>
 
-      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a></nav><div class="toolbar-actions">
+      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a><a href="#healthHeading">Financial health</a><a href="#monthlyInsightsHeading">Monthly insights</a><a href="#familyPlanningHeading">Family planning</a></nav><div class="toolbar-actions">
         <span class="muted-label user-label" id="userLabel"></span><button type="button" class="btn btn-primary btn-sm" id="cloudSave">Save to cloud</button><button type="button" class="btn btn-ghost btn-sm" id="cloudLoad">Reload cloud</button><span class="muted-label" id="cloudStatus" role="status"></span>
         <select id="currencySelect" class="select-compact" aria-label="Currency">
           <option value="INR">₹ INR</option>
@@ -1128,6 +1190,9 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
       </article>
     </section>
 
+    <section class="card fi-card" id="financialHealthCard" aria-labelledby="healthHeading"></section>
+    <section class="card fi-card" id="monthlyInsightsCard" aria-labelledby="monthlyInsightsHeading"></section>
+    <section class="card fi-card" id="familyPlanningCard" aria-labelledby="familyPlanningHeading"></section>
     <section class="card plan-card" id="planCard" aria-label="Monthly plan"></section>
 
     <section class="card" id="budgetCard" aria-labelledby="budgetHeading"></section>
@@ -1345,6 +1410,21 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
     </div>
   </div>
 
+<dialog class="fi-family-dialog" id="fiFamilyDialog" aria-labelledby="fiFamilyDialogHeading">
+  <div class="card-header"><div><h2 id="fiFamilyDialogHeading">Edit household plan</h2><p class="card-sub"><span id="fiFamilyMonth"></span> · Currency <span id="fiEditorCurrency"></span></p></div><button class="icon-btn" type="button" data-fi-close aria-label="Close">×</button></div>
+  <form id="fiFamilyForm">
+    <p class="card-sub">Enter planning amounts and optional actual values. Nothing here adds or changes transactions.</p>
+    <button class="btn btn-ghost btn-sm" type="button" data-fi-copy>Copy last month's targets</button>
+    <section class="fi-family-editor-section"><div class="fi-editor-heading"><h3>Household contributions</h3><button class="btn btn-ghost btn-sm" type="button" data-fi-add="members">+ Member</button></div><div id="fiMembers"></div></section>
+    <section class="fi-family-editor-section"><div class="fi-editor-heading"><h3>Shared household expenses</h3><button class="btn btn-ghost btn-sm" type="button" data-fi-add="costs">+ Expense</button></div><div id="fiCosts"></div></section>
+    <section class="fi-family-editor-section"><h3>Reserves</h3><label class="field"><span>Monthly reserve allocation</span><input id="fiMonthlyReserve" type="number" min="0" max="999999999999" step="0.01" required value="0"></label>
+      <div class="form-row-2"><label class="field"><span>Emergency reserve target (optional)</span><input id="fiReserveTarget" type="number" min="0.01" max="999999999999" step="0.01"></label><label class="field"><span>Emergency reserve balance (optional)</span><input id="fiReserveBalance" type="number" min="0" max="999999999999" step="0.01"></label></div>
+    </section>
+    <p class="form-feedback err" id="fiFamilyError" role="alert"></p>
+    <div class="fi-form-actions"><button class="btn btn-ghost" type="button" data-fi-close>Cancel</button><button class="btn btn-primary" type="submit">Save family plan</button></div>
+  </form>
+</dialog>
+
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script type="module">
 'use strict';
@@ -1478,7 +1558,7 @@ function render() {
     ? `At this pace you'll spend about ${fmt(E / now.getDate() * dim)} by month-end`
     : 'Cashflow overview ending in the selected month';
 
-  renderPlan(P); renderGoals(); renderReports(); renderBudget();
+  renderPlan(P); renderGoals(); renderReports(); renderBudget(); fiRender();
   // ledger
   const all = [...new Set([...CATS.expense, ...CATS.income, ...CATS.invest])];
   $('#categoryFilterSelect').innerHTML = '<option value="all">All Categories</option>' + catOptions('expense') + ['income', 'invest', 'transfer'].map(t => `<optgroup label="${{ income: 'Income', invest: 'Investments', transfer: 'Transfers' }[t]}">${catOptions(t)}</optgroup>`).join(''); $('#categoryFilterSelect').value = T.cat;
@@ -2058,6 +2138,182 @@ $('#budgetCard').addEventListener('submit', e => {
   const k = $('#budSel').value, v = +$('#budAmt').value;
   if (!(v >= 0) || $('#budAmt').value === '') { toast('Enter a monthly budget amount'); return; }
   v > 0 ? S.budgets[k] = v : delete S.budgets[k]; T.bsel = k; save(); renderBudget();
+});
+
+// ---------- Financial health, monthly insights and private family planning ----------
+const fiNum = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0;
+const fiOptional = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+const fiClamp = n => Math.max(0,Math.min(1,n));
+const fiTotal = (tx,type) => tx.filter(t=>t.type===type).reduce((n,t)=>n+fiNum(t.amount),0);
+const fiStats = tx => {
+ const income=fiTotal(tx,'income'), expense=fiTotal(tx,'expense'), invested=fiTotal(tx,'invest');
+ return {income,expense,invested,net:income-expense,cash:income-expense-invested,hasIncome:tx.some(t=>t.type==='income'&&fiNum(t.amount)>0),hasExpense:tx.some(t=>t.type==='expense'&&fiNum(t.amount)>0)};
+};
+function fiPeriod(ym, todayIso=today()) {
+ const dateMonth=todayIso.slice(0,7), days=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+ const current=ym===dateMonth, future=ym>dateMonth;
+ const elapsed=future?0:current?Math.min(days,+todayIso.slice(8,10)):days;
+ return {current,future,days,elapsed,prev:shift(ym,-1)};
+}
+function fiFamily(raw, currency='INR') {
+ const o=raw && typeof raw==='object' && !Array.isArray(raw)?raw:{};
+ const clean=(rows,first,second)=>Array.isArray(rows)?rows.slice(0,20).filter(r=>r&&typeof r.name==='string'&&r.name.trim()).map(r=>({name:r.name.trim().slice(0,80),[first]:fiNum(r[first]),[second]:fiOptional(r[second])})): [];
+ return {currency:['INR','USD','EUR'].includes(o.currency)?o.currency:currency,members:clean(o.members,'pledged','received'),costs:clean(o.costs,'planned','paid'),reserveTarget:fiOptional(o.reserveTarget),reserveBalance:fiOptional(o.reserveBalance),monthlyReserve:fiNum(o.monthlyReserve)};
+}
+function fiFamilyFor(ym) {
+ const plans=S.familyPlans;
+ return fiFamily(plans && typeof plans==='object' && !Array.isArray(plans)?plans[ym]:undefined, S.cur);
+}
+function fiFamilyTotals(f) {
+ const pledged=f.members.reduce((n,r)=>n+r.pledged,0), received=f.members.reduce((n,r)=>n+(r.received??0),0), planned=f.costs.reduce((n,r)=>n+r.planned,0), paid=f.costs.reduce((n,r)=>n+(r.paid??0),0);
+ return {pledged,received,planned,paid,allocation:planned+f.monthlyReserve,margin:pledged-planned-f.monthlyReserve,actualMargin:received-paid,unrecordedContributions:f.members.filter(r=>r.received===null).length,unrecordedCosts:f.costs.filter(r=>r.paid===null).length};
+}
+function fiHealth(stats, plan, family, period, ym) {
+ const validPlan=fiNum(plan?.income)>0 && ym>=String(plan?.start||'');
+ const base=Math.max(stats.income,fiNum(plan?.income)), targetPct=Math.min(100,fiNum(plan?.invMin))/100;
+ const spendingLimit=base*(1-targetPct), investTarget=base*targetPct;
+ const metrics=[];
+ // Full-month targets; on unfinished months the score is provisional, not an assessment of expected performance.
+ if(validPlan) metrics.push({name:'Spending discipline',weight:35,value:stats.expense<=spendingLimit?1:fiClamp(spendingLimit/stats.expense),detail:'Expenses versus your full-month spending limit of '+fmt(spendingLimit)});
+ else metrics.push({name:'Spending discipline',weight:35,value:null,detail:'Set your expected income in Monthly plan.'});
+ metrics.push({name:'Cash-flow coverage',weight:30,value:stats.hasIncome&&stats.hasExpense?fiClamp(stats.income/stats.expense):null,detail:'Recorded income compared with expenses; full points when income covers spending.'});
+ metrics.push({name:'Investment target',weight:20,value:validPlan&&investTarget>0?fiClamp(stats.invested/investTarget):null,detail:validPlan&&investTarget>0?'Logged investments versus your own minimum target of '+fmt(investTarget):'Set a positive investment target in Monthly plan.'});
+ const reserveValid=family.reserveTarget!==null&&family.reserveTarget>0&&family.reserveBalance!==null;
+ metrics.push({name:'Emergency reserve',weight:15,value:reserveValid?fiClamp(family.reserveBalance/family.reserveTarget):null,detail:reserveValid?'Manually recorded emergency reserve versus your chosen target.':'Optional: enter a reserve target and balance in Family planning.'});
+ const eligible=metrics.filter(m=>m.value!==null),coverage=eligible.reduce((n,m)=>n+m.weight,0);
+ const score=!period.future&&stats.hasIncome&&stats.hasExpense&&coverage>=65?Math.round(eligible.reduce((n,m)=>n+m.weight*m.value,0)/coverage*100):null;
+ return {score,coverage,metrics,validPlan,spendingLimit,investTarget};
+}
+function fiScope(ym,period) {
+ const upto=String(period.elapsed).padStart(2,'0');
+ const current=inM(ym).filter(t=>!period.future&&(period.current?t.date.slice(8,10)<=upto:true));
+ const previous=inM(period.prev).filter(t=>period.current?t.date.slice(8,10)<=upto:true);
+ return {current,previous,stats:fiStats(current),prior:fiStats(previous)};
+}
+function fiInsights(stats,prior,current,previous,period,health) {
+ const items=[];
+ const add=(tone,title,body)=>items.push({tone,title,body});
+ if(period.future) { add('info','Future month','Select a current or completed month to see insights from recorded transactions.'); return items; }
+ if(!stats.hasIncome||!stats.hasExpense) {
+  add('info','Complete your records','Record both income and expenses for this period to calculate a meaningful cash-flow summary.');
+ }
+ if(stats.hasIncome&&stats.hasExpense) {
+  add(stats.net>=0?'good':'bad',stats.net>=0?'Income covers spending':'Spending exceeds income', 'Recorded income '+fmt(stats.income)+' minus expenses '+fmt(stats.expense)+' leaves '+fmt(stats.net)+' before investments. After recorded investments of '+fmt(stats.invested)+', the difference is '+fmt(stats.cash)+'. This is not a bank balance; transfers are excluded.');
+ }
+ if(health.validPlan && stats.hasExpense) {
+  const left=health.spendingLimit-stats.expense;
+  add(left<0?'bad':stats.expense>=health.spendingLimit*.85?'warn':'good',left<0?'Monthly limit exceeded':'Monthly spending limit',left<0?'Recorded expenses exceed your plan by '+fmt(-left)+'. Review the largest expense groups before revising your plan.':fmt(left)+' remains within your full-month spending limit. '+(period.current?'This is a remaining plan allowance, not a guarantee of available cash.':'Compare the remaining allowance with your own goals.'));
+ }
+ if(period.current&&period.elapsed>=7&&stats.hasExpense&&health.validPlan) {
+  const projection=stats.expense/period.elapsed*period.days;
+  add(projection>health.spendingLimit?'warn':'info','Month-end spending pace','At the recorded average of '+fmt(stats.expense/period.elapsed)+' per day, spending would reach about '+fmt(projection)+' by month-end. '+(projection>health.spendingLimit?'That is above your plan.':'That is within your plan.')+' This simple estimate is not a forecast of irregular bills or future income.');
+ }
+ if(current.some(t=>t.type==='expense')&&previous.some(t=>t.type==='expense')) {
+  const d=stats.expense-prior.expense;
+  add(d>0?'warn':d<0?'good':'info','Compared with '+mLabel(period.prev), 'Recorded expenses are '+(d===0?'unchanged':fmt(Math.abs(d))+(d>0?' higher':' lower'))+' ('+fmt(stats.expense)+' vs '+fmt(prior.expense)+'). '+(period.current?'Compared through day '+period.elapsed+' or the last available day of each month.':'Full-month comparison.'));
+ } else if(stats.hasExpense) add('info','Comparison not available','There are no comparable recorded expenses in the previous month. Keep tracking to build a useful history.');
+ const byGroup=tx=>{const map=new Map();for(const t of tx){if(t.type!=='expense')continue;const g=groupOf(t.category);map.set(g,(map.get(g)||0)+fiNum(t.amount));}return map;};
+ const groups=byGroup(current),priorGroups=byGroup(previous);
+ const top=[...groups].sort((a,b)=>b[1]-a[1])[0];
+ if(top&&stats.expense>0) add('info','Largest spending group',top[0]+' accounts for '+fmt(top[1])+' ('+Math.round(top[1]/stats.expense*100)+'% of recorded expenses). Open Reports to review the details.');
+ const increase=[...groups].filter(([g,v])=>priorGroups.get(g)>0&&v>=priorGroups.get(g)*1.25&&v-priorGroups.get(g)>0).sort((a,b)=>(b[1]-priorGroups.get(b[0]))-(a[1]-priorGroups.get(a[0])))[0];
+ if(increase) add('warn','Spending change to review',increase[0]+' increased from '+fmt(priorGroups.get(increase[0]))+' to '+fmt(increase[1])+'. Check whether this was planned or a one-off expense.');
+ if(health.validPlan&&health.investTarget>0&&stats.hasIncome) {
+  const remaining=Math.max(0,health.investTarget-stats.invested);
+  add(remaining?'info':'good',remaining?'Your investment goal':'Investment goal recorded',remaining?fmt(remaining)+' remains against your own full-month minimum investment target. Review it alongside expenses and available cash.':'Recorded investments meet your chosen minimum target. This measures progress, not investment performance.');
+ }
+ return items;
+}
+function fiTone(score) {return score>=80?'var(--income)':score>=60?'var(--amber)':'var(--expense)';}
+function fiMoney(value,currency) {return new Intl.NumberFormat(currency==='INR'?'en-IN':'en-US',{style:'currency',currency,maximumFractionDigits:value%1?2:0}).format(value);}
+function fiRender() {
+ const period=fiPeriod(T.ym),scope=fiScope(T.ym,period),family=fiFamilyFor(T.ym);
+ const health=fiHealth(scope.stats,S.plan,family,period,T.ym),s=health.score;
+ const status=s===null?'Not enough information':s>=80?'Strong plan alignment':s>=60?'Some room to improve':'Review your plan';
+ const end=T.ym>=nowYM()?shift(nowYM(),-1):T.ym;
+ const history=[-2,-1,0].map(d=>{const ym=shift(end,d),p=fiPeriod(ym),h=fiHealth(fiScope(ym,p).stats,S.plan,fiFamilyFor(ym),p,ym);return {ym,score:h.score,coverage:h.coverage};});
+ const historyHtml='<div class="fi-history">'+history.map(x=>'<div class="fi-history-item"><span>'+esc(mLabel(x.ym))+'</span><strong>'+(x.score===null?'—':x.score+'/100')+'</strong><span>'+(x.score===null?'Insufficient information':x.coverage+'% weight coverage')+'</span></div>').join('')+'</div><p class="fi-note">Completed-month score history, recalculated using current plan settings.</p>';
+ const healthEl=$('#financialHealthCard');
+ healthEl.innerHTML='<div class="card-header"><div><h2 id="healthHeading">Financial Health Score</h2><p class="card-sub">'+esc(mLabel(T.ym))+' · '+(period.current?'Provisional month-to-date':period.future?'Future month':'Completed month')+'</p></div></div>'+
+ '<div class="fi-health"><div class="fi-score-box"><div class="fi-ring" style="--score:'+(s??0)+';--tone:'+(s===null?'var(--ink-300)':fiTone(s))+'"><div class="fi-ring-inner"><strong>'+(s??'—')+'</strong><span>out of 100</span></div></div><div class="fi-score-status">'+status+'</div><p class="fi-score-note">'+(s===null?'Record income and expenses and set up your monthly plan.':'Based on '+health.coverage+'% of the available scoring weights; unavailable items are excluded.')+'</p></div>'+
+ '<div class="fi-metrics">'+health.metrics.map(m=>'<div><div class="fi-metric-top"><span>'+esc(m.name)+' · '+m.weight+'%</span><span>'+(m.value===null?'Not configured':Math.round(m.value*100)+'%')+'</span></div><div class="fi-track"><i style="width:'+Math.round((m.value??0)*100)+'%;background:'+(m.value===null?'var(--ink-300)':fiTone(m.value*100))+'"></i></div><p class="fi-metric-text">'+esc(m.detail)+'</p></div>').join('')+'</div></div>'+historyHtml+
+ '<details class="fi-details"><summary>How this score is calculated</summary><p>Spending discipline (35%): the proportion of spending covered by your chosen plan limit. Cash-flow coverage (30%): recorded income divided by expenses, capped at 100%. Investment target (20%): actual investments divided by your minimum chosen target, capped at 100%. Emergency reserve (15%): manually entered reserve balance divided by your target, capped at 100%.</p><p>Targets use your current Monthly plan settings (the greater of recorded income and expected income) for the selected month. Available weights are normalized; a score requires recorded income and expenses and at least 65% weight coverage. The current month is provisional because transactions and full-month targets may change. This is a planning indicator based only on what you entered, not a credit score or professional financial assessment.</p></details>';
+ const insights=fiInsights(scope.stats,scope.prior,scope.current,scope.previous,period,health);
+ $('#monthlyInsightsCard').innerHTML='<div class="card-header"><div><h2 id="monthlyInsightsHeading">Personalized Monthly Insights</h2><p class="card-sub">'+esc(mLabel(T.ym))+' · Based on your own recorded entries</p></div></div><div class="fi-insights">'+insights.map(x=>'<article class="fi-insight" data-tone="'+x.tone+'"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></article>').join('')+'</div><p class="fi-note">Calculated from your ledger, with no external data sharing. Incomplete or missing entries may affect these insights.</p>';
+ fiRenderFamily();
+}
+function fiRenderFamily() {
+ const f=fiFamilyFor(T.ym), a=fiFamilyTotals(f), fm=v=>fiMoney(v,f.currency);
+ const exists=f.members.length||f.costs.length||f.reserveTarget!==null||f.monthlyReserve>0;
+ const rows=(arr,p,a,plannedLabel,actualLabel)=>arr.length?arr.map(r=>'<div class="fi-family-row"><div><b>'+esc(r.name)+'</b><small>'+plannedLabel+' '+esc(fm(r[p]))+'</small></div><div><b>'+esc(r[a]===null?'Not entered':fm(r[a]))+'</b><small>'+actualLabel+(r[a]!==null&&r[p]>r[a]?' · '+esc(fm(r[p]-r[a]))+' remaining':r[a]!==null&&r[a]>r[p]?' · '+esc(fm(r[a]-r[p]))+' above plan':'')+'</small></div></div>').join(''):'<p class="fi-note">Nothing entered yet.</p>';
+ const canEdit=!!CUR&&canModify()&&targetUid===CUR.uid;
+ const status= a.margin>=0?'Planned contributions cover allocated costs and reserve by '+fm(a.margin):'Planned funding gap of '+fm(-a.margin)+'. Review the household plan.';
+ $('#familyPlanningCard').innerHTML='<div class="card-header"><div><h2 id="familyPlanningHeading">Family Financial Planning</h2><p class="card-sub">'+esc(mLabel(T.ym))+' · Private household plan in your account</p></div>'+(canEdit?'<button class="btn btn-primary btn-sm" type="button" id="fiEditFamily">'+(exists?'Edit family plan':'Set up family plan')+'</button>':'')+'</div>'+
+ (exists?'<div class="fi-family-kpis"><div class="fi-family-kpi"><span>Expected contributions</span><strong>'+esc(fm(a.pledged))+'</strong></div><div class="fi-family-kpi"><span>Shared cost plan</span><strong>'+esc(fm(a.planned))+'</strong></div><div class="fi-family-kpi"><span>Monthly reserve allocation</span><strong>'+esc(fm(f.monthlyReserve))+'</strong></div><div class="fi-family-kpi"><span>Contributions received</span><strong>'+esc(fm(a.received))+'</strong></div><div class="fi-family-kpi"><span>Shared costs paid</span><strong>'+esc(fm(a.paid))+'</strong></div><div class="fi-family-kpi"><span>Recorded received less paid</span><strong class="'+(a.actualMargin<0?'text-expense':'text-income')+'">'+esc(fm(a.actualMargin))+'</strong></div></div>'+
+ '<div class="fi-family-status">'+esc(status)+' '+(a.unrecordedContributions||a.unrecordedCosts?'Actual totals exclude '+(a.unrecordedContributions+a.unrecordedCosts)+' unrecorded values.':'')+'</div>'+
+ '<div class="fi-family-cols"><section><h3>Household contributions</h3>'+rows(f.members,'pledged','received','Expected','Received')+'</section><section><h3>Shared household costs</h3>'+rows(f.costs,'planned','paid','Budget','Paid')+'</section></div>'+
+ '<div class="fi-family-status"><b>Emergency reserve</b><p>'+esc(f.reserveTarget===null?'Target not configured':(f.reserveBalance===null?'Balance not recorded':fm(f.reserveBalance)+' recorded')+' / '+fm(f.reserveTarget)+' target')+'</p>'+(f.reserveTarget>0&&f.reserveBalance!==null?'<div class="fi-track"><i style="width:'+Math.round(fiClamp(f.reserveBalance/f.reserveTarget)*100)+'%;background:var(--income)"></i></div>':'')+'</div>':'<div class="empty-state">Plan contributions from family members, common expenses, monthly reserve allocations and your emergency fund. Set up a household plan for this month.</div>')+
+ (!canEdit?'<p class="fi-note">Only users with editing permission can change the household plan.</p>':'')+'<p class="fi-note">Planning values are entered manually and kept separate from ledger transactions. They do not change income, expenditure or savings totals, and do not grant access to other accounts. Currency: '+esc(f.currency)+'.</p>';
+}
+let fiDraft=null;
+const fiDialog=$('#fiFamilyDialog');
+function fiDraftRow(kind,row={}) {
+ const isMember=kind==='members',keys=isMember?['pledged','received']:['planned','paid'];
+ const label=isMember?'Member name':'Shared expense',pLabel=isMember?'Expected contribution':'Planned cost',aLabel=isMember?'Received (optional)':'Paid (optional)';
+ return '<div class="fi-editor-row" data-fi-row="'+kind+'"><label class="field"><span>'+label+'</span><input name="name" maxlength="80" required value="'+esc(row.name||'')+'" placeholder="'+(isMember?'e.g. Self':'e.g. Rent')+'"></label><label class="field"><span>'+pLabel+'</span><input name="'+keys[0]+'" type="number" min="0" max="999999999999" step="0.01" required value="'+esc(row[keys[0]]??'')+'"></label><label class="field"><span>'+aLabel+'</span><input name="'+keys[1]+'" type="number" min="0" max="999999999999" step="0.01" value="'+esc(row[keys[1]]??'')+'"></label><button type="button" class="tx-action-btn del" data-fi-remove aria-label="Remove '+(isMember?'member':'cost')+'">×</button></div>';
+}
+function fiPopulateDraft(f) {
+ $('#fiMembers').innerHTML=f.members.map(r=>fiDraftRow('members',r)).join('');
+ $('#fiCosts').innerHTML=f.costs.map(r=>fiDraftRow('costs',r)).join('');
+ $('#fiMonthlyReserve').value=f.monthlyReserve||0;
+ $('#fiReserveTarget').value=f.reserveTarget??'';
+ $('#fiReserveBalance').value=f.reserveBalance??'';
+ $('#fiEditorCurrency').textContent=f.currency;
+}
+function fiReadDraft() {
+ const parse=(el,optional=false)=>{const val=el.value.trim();if(!val&&optional)return null;const v=Number(val);if(!val||!Number.isFinite(v)||v<0||v>999999999999)throw new Error('Enter valid non-negative amounts.');return v;};
+ const read=(container,first,second)=>[...container.querySelectorAll('[data-fi-row]')].map(row=>{
+  const name=row.querySelector('[name="name"]').value.trim();
+  if(!name)throw new Error('Enter a name for every household row.');
+  return {name,[first]:parse(row.querySelector('[name="'+first+'"]')),[second]:parse(row.querySelector('[name="'+second+'"]'),true)};
+ });
+ return {currency:fiDraft.currency,members:read($('#fiMembers'),'pledged','received'),costs:read($('#fiCosts'),'planned','paid'),monthlyReserve:parse($('#fiMonthlyReserve')),reserveTarget:parse($('#fiReserveTarget'),true),reserveBalance:parse($('#fiReserveBalance'),true)};
+}
+function fiCanEdit() {return !!CUR&&!busy&&canModify()&&targetUid===CUR.uid;}
+$('#familyPlanningCard').addEventListener('click',e=>{
+ if(!e.target.closest('#fiEditFamily')||!fiCanEdit())return;
+ const f=fiFamilyFor(T.ym);fiDraft={ym:T.ym,owner:targetUid,currency:f.currency};
+ $('#fiFamilyMonth').textContent=mLabel(T.ym);$('#fiFamilyError').textContent='';
+ fiPopulateDraft(f);fiDialog.showModal();
+});
+fiDialog.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fiAdd){
+  const list=b.dataset.fiAdd==='members'?$('#fiMembers'):$('#fiCosts');
+  if(list.children.length>=20){$('#fiFamilyError').textContent='Limit: 20 rows of each type.';return;}
+  list.insertAdjacentHTML('beforeend',fiDraftRow(b.dataset.fiAdd));list.lastElementChild.querySelector('input').focus();
+ }
+ if(b.hasAttribute('data-fi-remove'))b.closest('[data-fi-row]').remove();
+ if(b.hasAttribute('data-fi-close'))fiDialog.close();
+ if(b.hasAttribute('data-fi-copy')&&fiDraft){
+  const p=fiFamilyFor(shift(fiDraft.ym,-1));
+  if(!p.members.length&&!p.costs.length&&p.reserveTarget===null&&!p.monthlyReserve){$('#fiFamilyError').textContent='No previous-month plan to copy.';return;}
+  if(!confirm('Replace this unsaved draft with last month’s planned contributions, costs and reserve targets? Received and paid values will be cleared.'))return;
+  fiDraft.currency=p.currency;fiPopulateDraft({...p,members:p.members.map(r=>({...r,received:null})),costs:p.costs.map(r=>({...r,paid:null})),reserveBalance:null});
+  $('#fiFamilyError').textContent='Previous-month targets copied. Review before saving.';
+ }
+});
+fiDialog.addEventListener('close',()=>{fiDraft=null;});
+$('#fiFamilyForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!fiDraft||!fiCanEdit()||targetUid!==fiDraft.owner||T.ym!==fiDraft.ym)return;
+ try {
+  const f=fiReadDraft(); 
+  if(f.reserveBalance!==null&&(f.reserveTarget===null||f.reserveTarget<=0))throw new Error('Enter a positive reserve target when recording an emergency reserve balance.');
+  if(f.reserveTarget!==null&&f.reserveTarget<=0)throw new Error('Emergency reserve target must be positive or left blank.');
+  const previous=S.familyPlans && typeof S.familyPlans==='object'&&!Array.isArray(S.familyPlans)?S.familyPlans:{};
+  S.familyPlans={...previous,[fiDraft.ym]:f};
+  fiDialog.close();save();fiRender();toast('Family plan saved to your working ledger');
+ }catch(err){$('#fiFamilyError').textContent=err.message;}
 });
 
 // ---------- Firebase Beta ----------
