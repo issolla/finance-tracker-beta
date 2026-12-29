@@ -1478,6 +1478,35 @@ button {touch-action:manipulation;}
 }
 @media(max-width:390px){.spending-summary{grid-template-columns:minmax(0,1fr);}}
 
+
+/* Friendly visual categories; recognizable symbols supplement plain-language labels. */
+.category-icon {display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:29px;height:29px;border-radius:9px;background:var(--brand-soft);font-size:18px;line-height:1;vertical-align:middle;letter-spacing:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+.category-icon-large {width:48px;height:48px;border-radius:14px;font-size:27px;}
+.spending-item-name {display:flex;align-items:center;gap:9px;min-width:0;}
+.spending-item-name .category-icon {width:34px;height:34px;font-size:20px;}
+.spending-group-name {display:flex;align-items:center;gap:7px;}
+.spending-group-name .category-icon {width:23px;height:23px;font-size:14px;background:transparent;}
+.spending-summary-panel h4 {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.cat-row-top>span:first-child {display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;}
+.cat-row-top .category-icon {width:25px;height:25px;font-size:15px;}
+.tx-title {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.tx-title-text {min-width:0;overflow-wrap:anywhere;}
+.tx-title .category-icon {width:31px;height:31px;font-size:18px;}
+.expense-guide {display:grid;gap:19px;}
+.expense-guide-intro {padding:0 0 4px;}
+.expense-guide-intro h3 {font-size:1.22rem;margin:0 0 5px;}
+.expense-guide-intro p {font-size:.88rem;color:var(--ink-700);line-height:1.55;max-width:850px;}
+.expense-guide-section h4 {font-size:.97rem;color:var(--ink-900);margin:0 0 10px;}
+.expense-guide-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}
+.expense-guide-card {display:flex;gap:12px;align-items:flex-start;border:1px solid var(--ink-200);border-radius:15px;background:var(--bg-soft);padding:15px;min-width:0;}
+.expense-guide-card>div {min-width:0;overflow-wrap:anywhere;}
+.expense-guide-card h5 {font-size:.92rem;line-height:1.4;color:var(--ink-900);margin:0 0 4px;font-weight:720;}
+.expense-guide-card p {font-size:.83rem;line-height:1.5;color:var(--ink-700);}
+.expense-guide-card .expense-examples {font-size:.77rem;margin-top:5px;color:var(--ink-500);}
+.expense-guide-note {font-size:.82rem;line-height:1.55;color:var(--ink-700);padding:13px 15px;border-radius:12px;background:var(--brand-soft);}
+@media(min-width:1500px){.expense-guide-section:last-of-type .expense-guide-grid {grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:760px){.expense-guide-grid{grid-template-columns:minmax(0,1fr);gap:9px;}.expense-guide-card{padding:12px;gap:10px;}.category-icon-large{width:42px;height:42px;font-size:24px;}.spending-item-name .category-icon{width:29px;height:29px;font-size:17px;}.spending-item-name {gap:6px;}.spending-item-value{overflow-wrap:anywhere;}}
+
 </style>
 </head>
 <body class="locked">
@@ -1602,6 +1631,7 @@ button {touch-action:manipulation;}
           <button type="button" class="filter-pill" data-report="utility">Utility trends</button>
           <button type="button" class="filter-pill" data-report="due">Due tracker</button>
           <button type="button" class="filter-pill" data-report="split">Essential vs flexible</button>
+          <button type="button" class="filter-pill" data-report="expenseTypes">Expense types</button>
         </div>
       </div>
       <div id="reportBody"></div>
@@ -1850,7 +1880,36 @@ const CATS = {
   transfer: ['Credit Card Bill Settlement', 'Other Transfer']
 };
 const groupOf = c => Object.keys(GROUPS).find(g => GROUPS[g].includes(c)) || 'Other';
-const catOptions = (type, sel) => (type === 'expense' ? Object.entries(GROUPS).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('')}</optgroup>`).join('') : CATS[type].map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join(''));
+// Presentation-only icons: labels and saved category values remain unchanged.
+const EXPENSE_GROUP_ICON = Object.freeze({
+  'Housing & Shelter':'🏠','Utilities & Telecom':'💡','Groceries & Kitchen':'🛒','Domestic Help & Services':'🧹',
+  'Transport & Vehicle':'🚗','Health & Medical':'🩺','Family, Kids & Personal Care':'👨‍👩‍👧',
+  'Lifestyle, Dining & Subscriptions':'🍽️','Financial Commitments':'🛡️','Other':'📋'
+});
+const EXPENSE_CATEGORY_ICON = Object.freeze({
+  'Rent / Home Loan EMI':'🏠','Society / Apartment Maintenance':'🏢','Property Tax & Municipal Fees':'🧾','Home Repairs & Maintenance':'🔧',
+  'Electricity':'💡','Water':'💧','Cooking Gas':'🔥','Internet & Broadband':'🌐','Mobile & DTH':'📱',
+  'Staples & Provisions':'🛒','Fresh Produce & Dairy':'🥦','Milk & Dairy':'🥛','Household Consumables':'🧴','Drinking Water':'🚰',
+  'Maid / Housekeeping':'🧹','Cook & Nanny':'🍳','Driver / Car Wash':'🚙','Laundry & Ironing':'👕',
+  'Fuel':'⛽','Fuel Car':'🚗','Fuel Scooter':'🛵','Public Transit & Cabs':'🚌','Vehicle Maintenance & Insurance':'🔧',
+  'Doctor Consultations & Diagnostics':'🩺','Medicines & Pharmacy':'💊','Health Insurance':'🛡️',
+  'Education & Childcare':'🎓','Personal Care & Grooming':'🧴','Clothing & Footwear':'👕','Eldercare / Parent Support':'🤝',
+  'Dining Out & Food Delivery':'🍽️','Entertainment & OTT':'🎬','Gifts, Festivals & Donations':'🎁','Travel & Vacations':'✈️',
+  'Term Life Insurance':'🛡️','Other Loan EMIs':'💳','Interest & Finance Charges':'🧾','Miscellaneous':'📋','Penalties & Unexpected Costs':'⚠️'
+});
+function expenseIcon(category,type='expense') {
+  if(type==='expense')return Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORY_ICON,category)?EXPENSE_CATEGORY_ICON[category]:EXPENSE_GROUP_ICON[groupOf(category)]||'📋';
+  if(type==='income')return category==='Salary'?'💼':'💰';
+  if(type==='invest')return ({'Mutual Fund / SIP':'📈','Stocks':'📊','FD / RD':'🏦','Gold':'🪙','PPF / NPS':'🐷'})[category]||'💰';
+  if(type==='transfer')return category==='Credit Card Bill Settlement'?'💳':'↔️';
+  return '📋';
+}
+function expenseIconHtml(symbol, extra='') {return '<span class="category-icon '+extra+'" aria-hidden="true">'+esc(symbol)+'</span>';}
+function expenseGroupIcon(group) {return Object.prototype.hasOwnProperty.call(EXPENSE_GROUP_ICON,group)?EXPENSE_GROUP_ICON[group]:'📋';}
+const expenseOption = (type,c,sel) => '<option value="'+esc(c)+'"'+(c===sel?' selected':'')+'>'+expenseIcon(c,type)+' '+esc(c)+'</option>';
+const catOptions = (type, sel) => type==='expense'
+  ? Object.entries(GROUPS).map(([g,l])=>'<optgroup label="'+esc(g)+'">'+l.map(c=>expenseOption(type,c,sel)).join('')+'</optgroup>').join('')
+  : CATS[type].map(c=>expenseOption(type,c,sel)).join('');
 const COL = ['#4f7cc4', '#fc9a32', '#68ae5c', '#8b6fd6', '#2bb0c9', '#e0607a', '#9aa0a8', '#c9a227'];
 const SYM = { INR: '₹', USD: '$', EUR: '€' };
 const BASE = 'finance-tracker-v2';
@@ -1944,7 +2003,7 @@ function render() {
       }).join('')}</g></svg>`
     : '<span class="muted-label">No expenses yet</span>';
   $('#categoryBars').innerHTML = shown.map(([c, v], i) =>
-    `<div class="cat-row"><div class="cat-row-top"><span><i class="dot" style="background:${TONES[i]}"></i>${esc(c)}</span><span>${fmt(v)} · ${Math.round(v / E * 100)}%</span></div><div class="cat-track"><div class="cat-fill" style="width:${v / E * 100}%;background:${TONES[i]}"></div></div></div>`).join('');
+    `<div class="cat-row"><div class="cat-row-top"><span><i class="dot" style="background:${TONES[i]}"></i>${expenseIconHtml(expenseGroupIcon(c))}${esc(c)}</span><span>${fmt(v)} · ${Math.round(v / E * 100)}%</span></div><div class="cat-track"><div class="cat-fill" style="width:${v / E * 100}%;background:${TONES[i]}"></div></div></div>`).join('');
 
   // 6-month trend
   const ms = [...Array(6)].map((_, i) => shift(T.ym, i - 5));
@@ -1970,7 +2029,7 @@ function render() {
   const sorters = { dateDesc: (a, b) => b.date.localeCompare(a.date), dateAsc: (a, b) => a.date.localeCompare(b.date), amtDesc: (a, b) => b.amount - a.amount };
   list.sort(sorters[T.sort]);
   $('#ledgerSubtitle').textContent = `${list.length} of ${tx.length} entries · ${mLabel(T.ym)}`;
-  $('#ledgerList').innerHTML = list.length ? list.map(t => `<div class="tx-item"><div class="tx-main"><div class="tx-title">${esc(t.title)}${t.recurring ? ' <span class="tx-badge">Recurring</span>' : ''}</div><div class="tx-meta">${t.date.slice(8)} ${mLabel(T.ym).split(' ')[0]} · ${esc(t.category)}${t.mode ? ' · ' + esc(t.mode) : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</div></div><div class="tx-amount ${CLS[t.type]}">${SGN[t.type]}${fmt(t.amount)}</div>${canModify() ? `<div class="tx-actions"><button class="tx-action-btn" data-edit="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">✎</button><button class="tx-action-btn del" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">✕</button></div>` : '<div></div>'}</div>`).join('')
+  $('#ledgerList').innerHTML = list.length ? list.map(t => `<div class="tx-item"><div class="tx-main"><div class="tx-title">${expenseIconHtml(expenseIcon(t.category,t.type))}<span class="tx-title-text">${esc(t.title)}</span>${t.recurring ? ' <span class="tx-badge">Recurring</span>' : ''}</div><div class="tx-meta">${t.date.slice(8)} ${mLabel(T.ym).split(' ')[0]} · ${esc(t.category)}${t.mode ? ' · ' + esc(t.mode) : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</div></div><div class="tx-amount ${CLS[t.type]}">${SGN[t.type]}${fmt(t.amount)}</div>${canModify() ? `<div class="tx-actions"><button class="tx-action-btn" data-edit="${esc(t.id)}" aria-label="Edit ${esc(t.title)}">✎</button><button class="tx-action-btn del" data-del="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">✕</button></div>` : '<div></div>'}</div>`).join('')
     : `<div class="empty-state">${tx.length ? 'No entries match these filters.' : 'Nothing logged for ' + mLabel(T.ym) + '. Add your first entry on the left.'}</div>`;
 }
 
@@ -2599,9 +2658,9 @@ function repSplit() {
   const categoryRows = (essential, active) => Object.entries(GROUPS).map(([g, l]) => {
     const categories = l.filter(c => fx.has(c) === essential && hasSpending(c) === active);
     if (!categories.length) return '';
-    return '<div class="spending-group-name">'+esc(g)+'</div>'+categories.map(c => {
+    return '<div class="spending-group-name">'+expenseIconHtml(expenseGroupIcon(g))+esc(g)+'</div>'+categories.map(c => {
       const destination = essential ? 'flexible' : 'essential';
-      return '<div class="spending-item"><span class="spending-item-name">'+esc(c)+'</span><span class="spending-item-value">'+esc(fmt(by[c] || 0))+'</span><button type="button" class="spending-move" data-togglefixed="'+esc(c)+'" aria-label="'+esc('Move '+c+' to '+destination+' expenses')+'">Move to '+destination+' <span aria-hidden="true">↔</span></button></div>';
+      return '<div class="spending-item"><span class="spending-item-name">'+expenseIconHtml(expenseIcon(c))+'<span>'+esc(c)+'</span>'+'</span><span class="spending-item-value">'+esc(fmt(by[c] || 0))+'</span><button type="button" class="spending-move" data-togglefixed="'+esc(c)+'" aria-label="'+esc('Move '+c+' to '+destination+' expenses')+'">Move to '+destination+' <span aria-hidden="true">↔</span></button></div>';
     }).join('');
   }).join('');
   const categoryPanel = (essential, active) => {
@@ -2615,8 +2674,8 @@ function repSplit() {
     <div class="spending-report-heading"><div><h3>Essential vs Flexible Spending</h3><p>See what you need to spend on and what you could adjust.</p></div><div class="spending-total"><span>Total expenses this month</span><strong>${fmt(tot)}</strong></div></div>
     <div class="split-bar" role="img" aria-label="Essential ${Math.round(F / tot * 100)}%, flexible ${Math.round(D / tot * 100)}%"><i style="width:${F / tot * 100}%;background:#4f7cc4"></i><i style="width:${D / tot * 100}%;background:#c3c8d0"></i></div>
     <div class="spending-summary">
-      <div class="spending-summary-panel"><h4>Essential expenses</h4><strong>${fmt(F)}</strong><p>${Math.round(F / tot * 100)}% of spending${pct !== null ? ' · ' + Math.round(pct) + '% of income' : ''}<br>Rent, bills, groceries and other necessities.</p></div>
-      <div class="spending-summary-panel"><h4>Flexible expenses</h4><strong>${fmt(D)}</strong><p>${Math.round(D / tot * 100)}% of spending<br>Items you may choose to spend less on.</p></div>
+      <div class="spending-summary-panel"><h4>${expenseIconHtml("🧺")}Essential expenses</h4><strong>${fmt(F)}</strong><p>${Math.round(F / tot * 100)}% of spending${pct !== null ? ' · ' + Math.round(pct) + '% of income' : ''}<br>Rent, bills, groceries and other necessities.</p></div>
+      <div class="spending-summary-panel"><h4>${expenseIconHtml("🎬")}Flexible expenses</h4><strong>${fmt(D)}</strong><p>${Math.round(D / tot * 100)}% of spending<br>Items you may choose to spend less on.</p></div>
     </div>
     <div class="spending-savings"><div><h4>What if you spent 25% less on flexible expenses?</h4><p>Example of possible savings, not money already saved.</p></div><strong>${fmt(D * 0.25)}</strong></div>
     <div class="spending-how"><h3>Review your expenses</h3><p>Choose “Move to flexible” or “Move to essential” if a category belongs in the other group. Your choice applies to that category across months. Your recorded transactions stay unchanged.</p></div>
@@ -2625,9 +2684,35 @@ function repSplit() {
   </div>`;
 }
 
+function repExpenseTypes() {
+  const items = [
+    {heading:'How often you spend',cards:[
+      ['🏠','Fixed expenses','Regular bills that usually stay the same.','Rent, home loan EMI, subscriptions'],
+      ['🛒','Variable expenses','Amounts that may change from month to month.','Groceries, electricity, fuel']
+    ]},
+    {heading:'How necessary the spending is',cards:[
+      ['🧺','Essential expenses','Things you consider necessary for daily life.','Milk, food, transport, medicines'],
+      ['🎬','Discretionary expenses','Optional spending you can choose to adjust.','Dining out, movies, vacations']
+    ]},
+    {heading:'What your money is used for',cards:[
+      ['🚑','Emergency expenses','Urgent or unexpected needs.','Medical emergencies, urgent repairs'],
+      ['🎓','Education expenses','Learning and childcare costs.','School fees, books, tuition'],
+      ['🩺','Health expenses','Medical care and wellbeing.','Doctor visits, tests, medicines'],
+      ['🧴','Personal expenses','Your everyday personal needs.','Clothing, grooming, personal care'],
+      ['🛡️','Insurance expenses','Premiums for financial protection.','Health, life or vehicle insurance'],
+      ['🐷','Savings & investments','Money set aside for future goals.','Savings accounts, SIPs, deposits'],
+      ['🎁','Gifts & donations','Money given to others or causes.','Festivals, gifts, charity'],
+      ['💳','Debt repayments','Money paid towards existing borrowing.','Loan EMI, credit card repayment']
+    ]}
+  ];
+  return '<div class="expense-guide"><div class="expense-guide-intro"><h3>Understand where your money goes</h3><p>These examples explain different types of spending. Some expenses fit more than one type: for example, monthly health insurance may be fixed, essential and insurance.</p></div>'+
+  items.map(section=>'<section class="expense-guide-section"><h4>'+esc(section.heading)+'</h4><div class="expense-guide-grid">'+section.cards.map(([icon,title,description,examples])=>'<article class="expense-guide-card">'+expenseIconHtml(icon,'category-icon-large')+'<div><h5>'+esc(title)+'</h5><p>'+esc(description)+'</p><p class="expense-examples">'+esc(examples)+'</p></div></article>').join('')+'</div></section>').join('')+
+  '<p class="expense-guide-note">Use <b>Essential vs flexible</b> to review your recorded spending. Savings and investments are kept separate from expenses in your ledger. These examples do not change any classification or transaction.</p></div>';
+}
+
 function renderReports() {
   $$('#reportTabs .filter-pill').forEach(p => p.classList.toggle('active', p.dataset.report === T.report));
-  $('#reportBody').innerHTML = { cashflow: repCash, utility: repUtil, due: repDue, split: repSplit }[T.report]();
+  $('#reportBody').innerHTML = { cashflow: repCash, utility: repUtil, due: repDue, split: repSplit, expenseTypes: repExpenseTypes }[T.report]();
 }
 $('#reportTabs').onclick = e => { const b = e.target.closest('[data-report]'); if (b) { T.report = b.dataset.report; renderReports(); } };
 $('#reportBody').onclick = e => {
