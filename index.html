@@ -1120,7 +1120,7 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
         <button type="button" class="btn btn-ghost btn-sm" id="thisMonthBtn">This Month</button>
       </div>
 
-      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a><a href="#healthHeading">Financial health</a><a href="#monthlyInsightsHeading">Monthly insights</a><a href="#familyPlanningHeading">Family planning</a></nav><div class="toolbar-actions">
+      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a><a href="#healthHeading">Financial health</a><a href="#monthlyInsightsHeading">Monthly insights</a><a href="#familyPlanningHeading">Family Finance Planning</a></nav><div class="toolbar-actions">
         <span class="muted-label user-label" id="userLabel"></span><button type="button" class="btn btn-primary btn-sm" id="cloudSave">Save to cloud</button><button type="button" class="btn btn-ghost btn-sm" id="cloudLoad">Reload cloud</button><span class="muted-label" id="cloudStatus" role="status"></span>
         <select id="currencySelect" class="select-compact" aria-label="Currency">
           <option value="INR">₹ INR</option>
@@ -1411,7 +1411,7 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
   </div>
 
 <dialog class="fi-family-dialog" id="fiFamilyDialog" aria-labelledby="fiFamilyDialogHeading">
-  <div class="card-header"><div><h2 id="fiFamilyDialogHeading">Edit household plan</h2><p class="card-sub"><span id="fiFamilyMonth"></span> · Currency <span id="fiEditorCurrency"></span></p></div><button class="icon-btn" type="button" data-fi-close aria-label="Close">×</button></div>
+  <div class="card-header"><div><h2 id="fiFamilyDialogHeading">Edit family finance plan</h2><p class="card-sub"><span id="fiFamilyMonth"></span> · Currency <span id="fiEditorCurrency"></span></p></div><button class="icon-btn" type="button" data-fi-close aria-label="Close">×</button></div>
   <form id="fiFamilyForm">
     <p class="card-sub">Enter planning amounts and optional actual values. Nothing here adds or changes transactions.</p>
     <button class="btn btn-ghost btn-sm" type="button" data-fi-copy>Copy last month's targets</button>
@@ -1421,7 +1421,7 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
       <div class="form-row-2"><label class="field"><span>Emergency reserve target (optional)</span><input id="fiReserveTarget" type="number" min="0.01" max="999999999999" step="0.01"></label><label class="field"><span>Emergency reserve balance (optional)</span><input id="fiReserveBalance" type="number" min="0" max="999999999999" step="0.01"></label></div>
     </section>
     <p class="form-feedback err" id="fiFamilyError" role="alert"></p>
-    <div class="fi-form-actions"><button class="btn btn-ghost" type="button" data-fi-close>Cancel</button><button class="btn btn-primary" type="submit">Save family plan</button></div>
+    <div class="fi-form-actions"><button class="btn btn-ghost" type="button" data-fi-close>Cancel</button><button class="btn btn-primary" type="submit">Save family finance plan</button></div>
   </form>
 </dialog>
 
@@ -2180,7 +2180,7 @@ $('#budgetCard').addEventListener('submit', e => {
   v > 0 ? S.budgets[k] = v : delete S.budgets[k]; T.bsel = k; save(); renderBudget();
 });
 
-// ---------- Financial health, monthly insights and private family planning ----------
+// ---------- Financial health, monthly insights and private family finance planning ----------
 const fiNum = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0;
 const fiOptional = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
 const fiClamp = n => Math.max(0,Math.min(1,n));
@@ -2219,7 +2219,7 @@ function fiHealth(stats, plan, family, period, ym) {
  metrics.push({name:'Cash-flow coverage',weight:30,value:stats.hasIncome&&stats.hasExpense?fiClamp(stats.income/stats.expense):null,detail:'Recorded income compared with expenses; full points when income covers spending.'});
  metrics.push({name:'Investment target',weight:20,value:validPlan&&investTarget>0?fiClamp(stats.invested/investTarget):null,detail:validPlan&&investTarget>0?'Logged investments versus your own minimum target of '+fmt(investTarget):'Set a positive investment target in Monthly plan.'});
  const reserveValid=family.reserveTarget!==null&&family.reserveTarget>0&&family.reserveBalance!==null;
- metrics.push({name:'Emergency reserve',weight:15,value:reserveValid?fiClamp(family.reserveBalance/family.reserveTarget):null,detail:reserveValid?'Manually recorded emergency reserve versus your chosen target.':'Optional: enter a reserve target and balance in Family planning.'});
+ metrics.push({name:'Emergency reserve',weight:15,value:reserveValid?fiClamp(family.reserveBalance/family.reserveTarget):null,detail:reserveValid?'Manually recorded emergency reserve versus your chosen target.':'Optional: enter a reserve target and balance in Family Finance Planning.'});
  const eligible=metrics.filter(m=>m.value!==null),coverage=eligible.reduce((n,m)=>n+m.weight,0);
  const score=!period.future&&stats.hasIncome&&stats.hasExpense&&coverage>=65?Math.round(eligible.reduce((n,m)=>n+m.weight*m.value,0)/coverage*100):null;
  return {score,coverage,metrics,validPlan,spendingLimit,investTarget};
@@ -2287,13 +2287,13 @@ function fiRenderFamily() {
  const exists=f.members.length||f.costs.length||f.reserveTarget!==null||f.monthlyReserve>0;
  const rows=(arr,p,a,plannedLabel,actualLabel)=>arr.length?arr.map(r=>'<div class="fi-family-row"><div><b>'+esc(r.name)+'</b><small>'+plannedLabel+' '+esc(fm(r[p]))+'</small></div><div><b>'+esc(r[a]===null?'Not entered':fm(r[a]))+'</b><small>'+actualLabel+(r[a]!==null&&r[p]>r[a]?' · '+esc(fm(r[p]-r[a]))+' remaining':r[a]!==null&&r[a]>r[p]?' · '+esc(fm(r[a]-r[p]))+' above plan':'')+'</small></div></div>').join(''):'<p class="fi-note">Nothing entered yet.</p>';
  const canEdit=!!CUR&&canModify()&&targetUid===CUR.uid;
- const status= a.margin>=0?'Planned contributions cover allocated costs and reserve by '+fm(a.margin):'Planned funding gap of '+fm(-a.margin)+'. Review the household plan.';
- $('#familyPlanningCard').innerHTML='<div class="card-header"><div><h2 id="familyPlanningHeading">Family Financial Planning</h2><p class="card-sub">'+esc(mLabel(T.ym))+' · Private household plan in your account</p></div>'+(canEdit?'<button class="btn btn-primary btn-sm" type="button" id="fiEditFamily">'+(exists?'Edit family plan':'Set up family plan')+'</button>':'')+'</div>'+
+ const status= a.margin>=0?'Planned contributions cover allocated costs and reserve by '+fm(a.margin):'Planned funding gap of '+fm(-a.margin)+'. Review the family finance plan.';
+ $('#familyPlanningCard').innerHTML='<div class="card-header"><div><h2 id="familyPlanningHeading">Family Finance Planning</h2><p class="card-sub">'+esc(mLabel(T.ym))+' · Private family finance plan in your account</p></div>'+(canEdit?'<button class="btn btn-primary btn-sm" type="button" id="fiEditFamily">'+(exists?'Edit family finance plan':'Set up family finance plan')+'</button>':'')+'</div>'+
  (exists?'<div class="fi-family-kpis"><div class="fi-family-kpi"><span>Expected contributions</span><strong>'+esc(fm(a.pledged))+'</strong></div><div class="fi-family-kpi"><span>Shared cost plan</span><strong>'+esc(fm(a.planned))+'</strong></div><div class="fi-family-kpi"><span>Monthly reserve allocation</span><strong>'+esc(fm(f.monthlyReserve))+'</strong></div><div class="fi-family-kpi"><span>Contributions received</span><strong>'+esc(fm(a.received))+'</strong></div><div class="fi-family-kpi"><span>Shared costs paid</span><strong>'+esc(fm(a.paid))+'</strong></div><div class="fi-family-kpi"><span>Recorded received less paid</span><strong class="'+(a.actualMargin<0?'text-expense':'text-income')+'">'+esc(fm(a.actualMargin))+'</strong></div></div>'+
  '<div class="fi-family-status">'+esc(status)+' '+(a.unrecordedContributions||a.unrecordedCosts?'Actual totals exclude '+(a.unrecordedContributions+a.unrecordedCosts)+' unrecorded values.':'')+'</div>'+
  '<div class="fi-family-cols"><section><h3>Household contributions</h3>'+rows(f.members,'pledged','received','Expected','Received')+'</section><section><h3>Shared household costs</h3>'+rows(f.costs,'planned','paid','Budget','Paid')+'</section></div>'+
- '<div class="fi-family-status"><b>Emergency reserve</b><p>'+esc(f.reserveTarget===null?'Target not configured':(f.reserveBalance===null?'Balance not recorded':fm(f.reserveBalance)+' recorded')+' / '+fm(f.reserveTarget)+' target')+'</p>'+(f.reserveTarget>0&&f.reserveBalance!==null?'<div class="fi-track"><i style="width:'+Math.round(fiClamp(f.reserveBalance/f.reserveTarget)*100)+'%;background:var(--income)"></i></div>':'')+'</div>':'<div class="empty-state">Plan contributions from family members, common expenses, monthly reserve allocations and your emergency fund. Set up a household plan for this month.</div>')+
- (!canEdit?'<p class="fi-note">Only users with editing permission can change the household plan.</p>':'')+'<p class="fi-note">Planning values are entered manually and kept separate from ledger transactions. They do not change income, expenditure or savings totals, and do not grant access to other accounts. Currency: '+esc(f.currency)+'.</p>';
+ '<div class="fi-family-status"><b>Emergency reserve</b><p>'+esc(f.reserveTarget===null?'Target not configured':(f.reserveBalance===null?'Balance not recorded':fm(f.reserveBalance)+' recorded')+' / '+fm(f.reserveTarget)+' target')+'</p>'+(f.reserveTarget>0&&f.reserveBalance!==null?'<div class="fi-track"><i style="width:'+Math.round(fiClamp(f.reserveBalance/f.reserveTarget)*100)+'%;background:var(--income)"></i></div>':'')+'</div>':'<div class="empty-state">Plan contributions from family members, common expenses, monthly reserve allocations and your emergency fund. Set up a family finance plan for this month.</div>')+
+ (!canEdit?'<p class="fi-note">Only users with editing permission can change the family finance plan.</p>':'')+'<p class="fi-note">Planning values are entered manually and kept separate from ledger transactions. They do not change income, expenditure or savings totals, and do not grant access to other accounts. Currency: '+esc(f.currency)+'.</p>';
 }
 let fiDraft=null;
 const fiDialog=$('#fiFamilyDialog');
@@ -2352,7 +2352,7 @@ $('#fiFamilyForm').addEventListener('submit',e=>{
   if(f.reserveTarget!==null&&f.reserveTarget<=0)throw new Error('Emergency reserve target must be positive or left blank.');
   const previous=S.familyPlans && typeof S.familyPlans==='object'&&!Array.isArray(S.familyPlans)?S.familyPlans:{};
   S.familyPlans={...previous,[fiDraft.ym]:f};
-  fiDialog.close();save();fiRender();toast('Family plan saved to your working ledger');
+  fiDialog.close();save();fiRender();toast('Family finance plan saved to your working ledger');
  }catch(err){$('#fiFamilyError').textContent=err.message;}
 });
 
