@@ -1119,6 +1119,11 @@ html {scroll-padding-top:calc(var(--account-bar-height,72px) + 12px);}
  .account-bar #retrySave {grid-column:1/-1;}
 }
 
+/* Five-language voice controls, responsive across phones, tablets and desktop. */
+.voice-controls{display:flex;align-items:center;gap:7px;max-width:100%;min-width:0;flex-wrap:wrap}
+#voiceLang{width:150px;max-width:100%;min-width:0;min-height:44px;background:var(--bg-card);color:var(--ink-900)}
+.voice-controls #micBtn{min-height:44px;white-space:normal}
+@media(max-width:760px){.voice-controls{flex:1 0 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:8px}.voice-controls #voiceLang,.voice-controls #micBtn{width:100%;min-width:0;max-width:100%;font-size:16px;min-height:44px}}
 </style>
 </head>
 <body class="locked">
@@ -1256,7 +1261,12 @@ html {scroll-padding-top:calc(var(--account-bar-height,72px) + 12px);}
           <div class="card-header">
             <h2 id="formHeading">Add Entry</h2>
             <button type="button" class="link-btn hidden" id="cancelEditBtn">Cancel Edit</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="micBtn" title="Say it, e.g. spent 100 rupees on milk on 25th December">🎤 Speak</button>
+            <div class="voice-controls">
+              <select id="voiceLang" class="select-compact" aria-label="Voice language" title="Select the language you will speak">
+                <option value="en-IN">English</option><option value="te-IN">తెలుగు · Telugu</option><option value="kn-IN">ಕನ್ನಡ · Kannada</option><option value="hi-IN">हिन्दी · Hindi</option><option value="ta-IN">தமிழ் · Tamil</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="micBtn" title="Choose your language, then speak an amount, expense and date">🎤 Speak</button>
+            </div>
           </div>
 
           <form id="txForm" novalidate>
@@ -1803,6 +1813,94 @@ function migrateCats() {
   if (S.fixedCats && S.fixedCats.some(c => !CATS.expense.includes(c))) delete S.fixedCats;
   if (S.fixedCats && S.fixedCats.includes('Fuel')) ['Fuel Car', 'Fuel Scooter'].forEach(c => { if (!S.fixedCats.includes(c)) S.fixedCats.push(c); });
 }
+// Local language parsing. The browser performs speech-to-text; no translation service is used.
+const VOICE_LANGS={'en-IN':'English','te-IN':'Telugu','kn-IN':'Kannada','hi-IN':'Hindi','ta-IN':'Tamil'};
+const VOICE_MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const VOICE_NATIVE_MONTHS={
+ 'te-IN':['జనవరి','ఫిబ్రవరి','మార్చి|మార్చ్','ఏప్రిల్','మే','జూన్','జూలై','ఆగస్టు|ఆగస్ట్','సెప్టెంబర్|సెప్టెంబరు','అక్టోబర్|అక్టోబరు','నవంబర్|నవంబరు','డిసెంబర్|డిసెంబరు'],
+ 'kn-IN':['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'],
+ 'hi-IN':['जनवरी','फरवरी|फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर|सितम्बर','अक्टूबर|अक्तूबर','नवंबर|नवम्बर','दिसंबर|दिसम्बर'],
+ 'ta-IN':['ஜனவரி','பிப்ரவரி|பெப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்']
+};
+const VOICE_NUMBERS={
+ 'en-IN':{units:'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen',tens:'twenty thirty forty fifty sixty seventy eighty ninety',extra:{hundred:100,thousand:1000,lakh:100000,lakhs:100000,lac:100000,crore:10000000}},
+ 'te-IN':{units:'సున్నా ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది పదకొండు పన్నెండు పదమూడు పద్నాలుగు పదిహేను పదహారు పదిహేడు పద్దెనిమిది పంతొమ్మిది',tens:'ఇరవై ముప్పై నలభై యాభై అరవై డెబ్బై ఎనభై తొంభై',extra:{ఒక:1,ఒక్క:1,రెండూ:2,వంద:100,నూరు:100,నూట:100,వందలు:100,వెయ్యి:1000,వేయి:1000,వేల:1000,వేలు:1000,లక్ష:100000,లక్షలు:100000,కోటి:10000000,'పాతిక':25}},
+ 'kn-IN':{units:'ಸೊನ್ನೆ ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು ಹನ್ನೊಂದು ಹನ್ನೆರಡು ಹದಿಮೂರು ಹದಿನಾಲ್ಕು ಹದಿನೈದು ಹದಿನಾರು ಹದಿನೇಳು ಹದಿನೆಂಟು ಹತ್ತೊಂಬತ್ತು',tens:'ಇಪ್ಪತ್ತು ಮೂವತ್ತು ನಲವತ್ತು ಐವತ್ತು ಅರವತ್ತು ಎಪ್ಪತ್ತು ಎಂಬತ್ತು ತೊಂಬತ್ತು',extra:{ಒಂದ್:1,ನೂರು:100,ನೂರ:100,ನೂರಾ:100,ನೂರಕ್ಕೆ:100,ಸಾವಿರ:1000,ಸಾವಿರದ:1000,ಲಕ್ಷ:100000,ಕೋಟಿ:10000000,ಇಪ್ಪತ್ತೊಂದು:21,ಇಪ್ಪತ್ತೆರಡು:22,ಇಪ್ಪತ್ತಮೂರು:23,ಇಪ್ಪತ್ತನಾಲ್ಕು:24,ಇಪ್ಪತ್ತೈದು:25,ಇಪ್ಪತ್ತಾರು:26,ಇಪ್ಪತ್ತೇಳು:27,ಇಪ್ಪತ್ತೆಂಟು:28,ಇಪ್ಪತ್ತೊಂಬತ್ತು:29,ಮೂವತ್ತೊಂದು:31}},
+ 'hi-IN':{units:'शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस',tens:'बीस तीस चालीस पचास साठ सत्तर अस्सी नब्बे',extra:{पांच:5,छः:6,पन्द्रह:15,सौ:100,सैकड़ा:100,हजार:1000,'हज़ार':1000,लाख:100000,करोड़:10000000,'इक्कीस':21,'बाईस':22,'तेईस':23,'चौबीस':24,'पच्चीस':25,'छब्बीस':26,'सत्ताईस':27,'अट्ठाईस':28,'उनतीस':29,'इकतीस':31,'बत्तीस':32,'तैंतीस':33,'चौंतीस':34,'पैंतीस':35,'छत्तीस':36,'सैंतीस':37,'अड़तीस':38,'उनतालीस':39,'इकतालीस':41,'बयालीस':42,'तैंतालीस':43,'चवालीस':44,'पैंतालीस':45,'छियालीस':46,'सैंतालीस':47,'अड़तालीस':48,'उनचास':49,'इक्यावन':51,'बावन':52,'तिरपन':53,'चौवन':54,'पचपन':55,'छप्पन':56,'सत्तावन':57,'अट्ठावन':58,'उनसठ':59,'इकसठ':61,'बासठ':62,'तिरसठ':63,'चौंसठ':64,'पैंसठ':65,'छियासठ':66,'सड़सठ':67,'अड़सठ':68,'उनहत्तर':69,'इकहत्तर':71,'बहत्तर':72,'तिहत्तर':73,'चौहत्तर':74,'पचहत्तर':75,'छिहत्तर':76,'सतहत्तर':77,'अठहत्तर':78,'उन्नासी':79,'इक्यासी':81,'बयासी':82,'तिरासी':83,'चौरासी':84,'पचासी':85,'छियासी':86,'सत्तासी':87,'अट्ठासी':88,'नवासी':89,'इक्यानवे':91,'बानवे':92,'तिरानवे':93,'चौरानवे':94,'पंचानवे':95,'छियानवे':96,'सत्तानवे':97,'अट्ठानवे':98,'निन्यानवे':99}},
+ 'ta-IN':{units:'பூஜ்யம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து பதினொன்று பன்னிரண்டு பதின்மூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு பத்தொன்பது',tens:'இருபது முப்பது நாற்பது ஐம்பது அறுபது எழுபது எண்பது தொண்ணூறு',extra:{ஒரு:1,இரு:2,நூறு:100,நூற்று:100,ஆயிரம்:1000,ஆயிரத்து:1000,லட்சம்:100000,லட்சத்து:100000,இலட்சம்:100000,கோடி:10000000,இருபத்து:20,முப்பத்து:30,நாற்பத்து:40,ஐம்பத்து:50,அறுபத்து:60,எழுபத்து:70,எண்பத்து:80,தொண்ணூற்று:90,இருபத்தொன்று:21,இருபத்திரண்டு:22,இருபத்துமூன்று:23,இருபத்துநான்கு:24,இருபத்தைந்து:25,இருபத்தாறு:26,இருபத்தேழு:27,இருபத்தெட்டு:28,இருபத்தொன்பது:29,முப்பத்தொன்று:31}}
+};
+function voiceNativeDigits(text) {
+ // Hindi/Devanagari, Telugu, Kannada and Tamil numerals.
+ return text.replace(/[०-९౦-౯೦-೯௦-௯]/g,c=>{const n=c.charCodeAt(0);const base=n>=0xce6?0xce6:n>=0xc66?0xc66:n>=0xbe6?0xbe6:0x966;return String(n-base);});
+}
+function voiceWordsToNumbers(text, lang) {
+ const data=VOICE_NUMBERS[lang];if(!data)return text;
+ const map=new Map(data.units.split(' ').map((w,i)=>[w,i]));
+ data.tens.split(' ').forEach((w,i)=>map.set(w,20+i*10));
+ Object.entries(data.extra).forEach(([w,v])=>map.set(w,v));
+ const words=[...map.keys()].sort((a,b)=>b.length-a.length);
+ const p=new RegExp('(?<![\\p{L}\\p{M}\\d])(?:'+words.join('|')+')(?![\\p{L}\\p{M}\\d])','gu');
+ // Mark recognized words first, then combine neighboring number words.
+ const marked=text.replace(p,w=>'~'+map.get(w)+'~');
+ const sequence=lang==='en-IN'?/(?:\d+(?:\.\d+)?\s+)?~\d+~(?:(?:[\s-]+|\s+and\s+)~\d+~)*/g:/(?:\d+(?:\.\d+)?\s+)?~\d+~(?:[\s-]+~\d+~)*/g;
+ return marked.replace(sequence,chunk=>{
+  const nums=[...chunk.matchAll(/~(\d+)~/g)].map(x=>+x[1]);let total=0,part=0,prefix='';
+  const initial=chunk.match(/^(\d+(?:\.\d+)?)\s+(?=~)/);
+  if(initial){if(nums[0]>=100)part=+initial[1];else prefix=initial[1]+' ';}
+  for(const n of nums){if(n>=1000){total+=(part||1)*n;part=0;}else if(n===100)part=(part||1)*100;else part+=n;}
+  return prefix+String(total+part);
+ });
+}
+// Common expense, income, investment and transfer expressions. Original speech remains the transaction title.
+const VOICE_NATIVE_TERMS={
+ 'te-IN':[
+ [/రూపాయలు|రూపాయల|రూపాయి|రూ\.?/g,'rupees'],[/క్రెడిట్\s*కార్డ్\s*(?:బిల్|బిల్లు|పేమెంట్)/g,'credit card bill payment'],
+ [/జీతం|జీతము|సాలరీ|వేతనం/g,'salary'],[/పెన్షన్|పింఛను/g,'pension'],[/ఆదాయం|వచ్చాయి|వచ్చింది|అందాయి|అందుకుంది|జమ అయ్య/g,'received income'],[/వడ్డీ/g,'interest'],
+ [/పెట్టుబడి|ఇన్వెస్ట్/g,'invest'],[/మ్యూచువల్\s*ఫండ్|ఎస్\s*ఐ\s*పి/g,'mutual fund sip'],[/బంగారం/g,'gold'],[/షేర్లు|స్టాక్స్/g,'stocks'],[/ఫిక్స్డ్\s*డిపాజిట్/g,'fixed deposit'],[/ట్రాన్స్‌?ఫర్|బదిలీ/g,'transfer'],
+ [/పాల(?:కు|కి|కోసం)?|పాలు|పెరుగు|కూరగాయలు|పండ్లు|గుడ్లు/g,'milk vegetables'],[/కిరాణా|సరుకులు|బియ్యం|పప్పు/g,'groceries'],[/అద్దె|రెంటు/g,'rent'],[/కరెంటు|విద్యుత్|ఎలక్ట్రిసిటీ/g,'electricity'],[/నీళ్లు|నీరు|వాటర్/g,'water'],[/గ్యాస్|సిలిండర్/g,'gas cylinder'],[/పెట్రోల్|డీజిల్/g,'fuel'],[/మందులు|మెడిసిన్/g,'medicine'],[/డాక్టర్|ఆసుపత్రి|హాస్పిటల్/g,'doctor hospital'],[/బస్సు|రైలు|ఆటో|టాక్సీ/g,'bus taxi'],[/స్కూల్|పాఠశాల|కాలేజీ/g,'school'],[/హోటల్|భోజనం|టిఫిన్|రెస్టారెంట్/g,'restaurant'],[/సినిమా/g,'movie'],[/దుస్తులు|బట్టలు/g,'clothes'],[/బహుమతి|బహుమతులు|దానం/g,'gift'],[/ఇంటర్నెట్|వైఫై/g,'internet'],[/మొబైల్|రీచార్జ్/g,'mobile recharge'],[/ఖర్చు|చెల్లించ|కొన్నాను|కట్టాను/g,'spent']
+ ],
+ 'kn-IN':[
+ [/ರೂಪಾಯಿಗಳು|ರೂಪಾಯಿಯ|ರೂಪಾಯಿ|ರೂ\.?/g,'rupees'],[/ಕ್ರೆಡಿಟ್\s*ಕಾರ್ಡ್\s*(?:ಬಿಲ್|ಪಾವತಿ)/g,'credit card bill payment'],[/ಸಂಬಳ|ಜೀತ|ಸ್ಯಾಲರಿ/g,'salary'],[/ಪಿಂಚಣಿ|ಪೆನ್ಷನ್/g,'pension'],[/ಆದಾಯ|ಬಂದಿತು|ಬಂದಿದೆ|ಪಡೆದೆ|ಸ್ವೀಕರಿಸಿದೆ|ಜಮಾ/g,'received income'],[/ಬಡ್ಡಿ/g,'interest'],[/ಹೂಡಿಕೆ|ಇನ್ವೆಸ್ಟ್/g,'invest'],[/ಮ್ಯೂಚುಯಲ್\s*ಫಂಡ್|ಎಸ್\s*ಐ\s*ಪಿ/g,'mutual fund sip'],[/ಚಿನ್ನ/g,'gold'],[/ಷೇರುಗಳು|ಷೇರು|ಸ್ಟಾಕ್/g,'stocks'],[/ಠೇವಣಿ|ಫಿಕ್ಸ್ಡ್\s*ಡೆಪಾಸಿಟ್/g,'fixed deposit'],[/ವರ್ಗಾವಣೆ|ಟ್ರಾನ್ಸ್ಫರ್/g,'transfer'],
+ [/ಹಾಲಿಗೆ|ಹಾಲಿನ|ಹಾಲು|ಹಾಲನ್ನು|ಮೊಸರು|ತರಕಾರಿ|ಹಣ್ಣು|ಮೊಟ್ಟೆ/g,'milk vegetables'],[/ದಿನಸಿ|ಕಿರಾಣಿ|ಅಕ್ಕಿ|ಬೇಳೆ/g,'groceries'],[/ಬಾಡಿಗೆ/g,'rent'],[/ವಿದ್ಯುತ್|ಕರೆಂಟ್/g,'electricity'],[/ನೀರು|ನೀರಿನ|ವಾಟರ್/g,'water'],[/ಗ್ಯಾಸ್|ಸಿಲಿಂಡರ್/g,'gas cylinder'],[/ಪೆಟ್ರೋಲ್|ಡೀಸೆಲ್/g,'fuel'],[/ಔಷಧಿ|ಮದ್ದು|ಮೆಡಿಸಿನ್/g,'medicine'],[/ವೈದ್ಯ|ಆಸ್ಪತ್ರೆ|ಡಾಕ್ಟರ್/g,'doctor hospital'],[/ಬಸ್|ರೈಲು|ಆಟೋ|ಟ್ಯಾಕ್ಸಿ/g,'bus taxi'],[/ಶಾಲೆ|ಕಾಲೇಜು|ಸ್ಕೂಲ್/g,'school'],[/ಹೋಟೆಲ್|ಊಟ|ತಿಂಡಿ|ರೆಸ್ಟೋರೆಂಟ್/g,'restaurant'],[/ಸಿನಿಮಾ/g,'movie'],[/ಬಟ್ಟೆ|ಉಡುಪು/g,'clothes'],[/ಉಡುಗೊರೆ|ದಾನ/g,'gift'],[/ಇಂಟರ್ನೆಟ್|ವೈಫೈ/g,'internet'],[/ಮೊಬೈಲ್|ರೀಚಾರ್ಜ್/g,'mobile recharge'],[/ಖರ್ಚು|ಪಾವತಿಸಿದೆ|ಕೊಟ್ಟೆ|ಕೊಂಡೆ/g,'spent']
+ ],
+ 'hi-IN':[
+ [/रुपये|रुपया|रुपए|रूपये|रूपए|रूपया|रु\.?/g,'rupees'],[/क्रेडिट\s*कार्ड\s*(?:बिल|भुगतान|पेमेंट)/g,'credit card bill payment'],[/वेतन|सैलरी|तनख्वाह|तनख़्वाह/g,'salary'],[/पेंशन/g,'pension'],[/आमदनी|आय|प्राप्त हुए|प्राप्त हुई|मिले|मिली|जमा हुए|जमा हुई/g,'received income'],[/ब्याज/g,'interest'],[/निवेश|इन्वेस्ट/g,'invest'],[/म्यूचुअल\s*फंड|म्यूचुअल\s*फ़ंड|एसआईपी|एस\s*आई\s*पी/g,'mutual fund sip'],[/सोना/g,'gold'],[/शेयर|स्टॉक/g,'stocks'],[/फिक्स्ड\s*डिपॉजिट|एफडी/g,'fixed deposit'],[/ट्रांसफर|हस्तांतरण/g,'transfer'],
+ [/दूध|दही|सब्जी|सब्ज़ी|सब्जियां|फल|अंडे/g,'milk vegetables'],[/किराना|राशन|चावल|दाल/g,'groceries'],[/किराया/g,'rent'],[/बिजली|इलेक्ट्रिसिटी/g,'electricity'],[/पानी/g,'water'],[/गैस|सिलेंडर/g,'gas cylinder'],[/पेट्रोल|डीजल|डीज़ल/g,'fuel'],[/दवा|दवाई|औषधि/g,'medicine'],[/डॉक्टर|अस्पताल/g,'doctor hospital'],[/बस|ट्रेन|ऑटो|टैक्सी/g,'bus taxi'],[/स्कूल|विद्यालय|कॉलेज/g,'school'],[/होटल|खाना|नाश्ता|रेस्टोरेंट/g,'restaurant'],[/सिनेमा|फिल्म|फ़िल्म/g,'movie'],[/कपड़े|कपड़ा/g,'clothes'],[/उपहार|दान/g,'gift'],[/इंटरनेट|वाईफाई/g,'internet'],[/मोबाइल|रिचार्ज/g,'mobile recharge'],[/खर्च|ख़र्च|भुगतान|दिए|दिया|खरीदा|चुकाए/g,'spent']
+ ],
+ 'ta-IN':[
+ [/ரூபாய்கள்|ரூபாய்க்கு|ரூபாய்|ரூ\.?/g,'rupees'],[/கிரெடிட்\s*கார்டு\s*(?:பில்|பணம்)/g,'credit card bill payment'],[/சம்பளம்|ஊதியம்/g,'salary'],[/ஓய்வூதியம்|பென்ஷன்/g,'pension'],[/வருமானம்|கிடைத்தது|பெற்றேன்|வரவு/g,'received income'],[/வட்டி/g,'interest'],[/முதலீடு|இன்வெஸ்ட்/g,'invest'],[/மியூச்சுவல்\s*(?:ஃ)?பண்ட்|எஸ்ஐபி/g,'mutual fund sip'],[/தங்கம்/g,'gold'],[/பங்குகள்|பங்கு|ஸ்டாக்/g,'stocks'],[/நிலையான\s*வைப்பு|ஃபிக்ஸ்ட்\s*டெபாசிட்/g,'fixed deposit'],[/பரிமாற்றம்|டிரான்ஸ்பர்/g,'transfer'],
+ [/பாலுக்காக|பாலுக்கு|பால்|தயிர்|காய்கறி|பழம்|முட்டை/g,'milk vegetables'],[/மளிகை|அரிசி|பருப்பு/g,'groceries'],[/வாடகை/g,'rent'],[/மின்சாரம்|கரண்ட்/g,'electricity'],[/தண்ணீர்|நீர்/g,'water'],[/கேஸ்|சிலிண்டர்/g,'gas cylinder'],[/பெட்ரோல்|டீசல்/g,'fuel'],[/மருந்து|மாத்திரை/g,'medicine'],[/மருத்துவர்|மருத்துவமனை|டாக்டர்/g,'doctor hospital'],[/பஸ்|பேருந்து|ரயில்|ஆட்டோ|டாக்ஸி/g,'bus taxi'],[/பள்ளி|கல்லூரி/g,'school'],[/ஹோட்டல்|உணவு|சாப்பாடு|உணவகம்/g,'restaurant'],[/சினிமா|திரைப்படம்/g,'movie'],[/துணி|ஆடை/g,'clothes'],[/பரிசு|நன்கொடை/g,'gift'],[/இணையம்|இன்டர்நெட்|வைஃபை/g,'internet'],[/மொபைல்|ரீசார்ஜ்/g,'mobile recharge'],[/செலவு|செலவழித்தேன்|கொடுத்தேன்|வாங்கினேன்|செலுத்தினேன்/g,'spent']
+ ]
+};
+function voiceNormalize(text,lang) {
+ let s=voiceNativeDigits(text.normalize('NFC')).toLowerCase();
+ if(lang==='en-IN')return s;
+ if(!VOICE_NATIVE_MONTHS[lang])throw Error('Unsupported voice language.');
+ // Relative dates must be handled before other vocabulary.
+ if(lang==='te-IN'){s=s.replace(/మొన్న/g,' day before yesterday ').replace(/నిన్న/g,' yesterday ').replace(/ఈ రోజు|ఈరోజు|ఇవాళ/g,' today ').replace(/రేపు/g,' tomorrow ');}
+ if(lang==='kn-IN'){s=s.replace(/ಮೊನ್ನೆ/g,' day before yesterday ').replace(/ನಿನ್ನೆ/g,' yesterday ').replace(/ಇಂದು|ಇವತ್ತು/g,' today ').replace(/ನಾಳೆ/g,' tomorrow ');}
+ if(lang==='ta-IN'){s=s.replace(/நேற்று முன்தினம்|நேற்றைக்கு முந்தைய நாள்/g,' day before yesterday ').replace(/நேற்று/g,' yesterday ').replace(/இன்று|இன்னைக்கு/g,' today ').replace(/நாளை/g,' tomorrow ');}
+ if(lang==='hi-IN'){
+   const past=/किया|किए|दिए|दिया|खरीदा|खरीदी|चुकाए|मिले|मिली|था|थे|थी|हुए|हुई|गया|गए|खर्च की|भुगतान किया/.test(s);
+   const future=/करूंगा|करूँगा|करेंगे|होगा|दूंगा|दूँगा|जाऊंगा|जाऊँगा|कल के लिए/.test(s);
+   if(/(?<![\p{L}\p{M}])(?:परसों|कल)(?![\p{L}\p{M}])/u.test(s)&&(!past||future)&&!/बीता कल|पिछले दिन/.test(s))throw Error('Hindi “कल” or “परसों” can refer to the past or future. Say a calendar date, or use an explicit past-tense instruction.');
+   s=s.replace(/(?<![\p{L}\p{M}])परसों(?![\p{L}\p{M}])/gu,' day before yesterday ').replace(/बीता कल|पिछले दिन|(?<![\p{L}\p{M}])कल(?![\p{L}\p{M}])/gu,' yesterday ').replace(/(?<![\p{L}\p{M}])आज(?![\p{L}\p{M}])/gu,' today ');
+ }
+ // Convert native number words first, then native month names and date suffixes.
+ s=voiceWordsToNumbers(s,lang);
+ VOICE_NATIVE_MONTHS[lang].forEach((names,i)=>{s=s.replace(new RegExp(names,'g'),' '+VOICE_MONTHS[i]+' ');});
+ if(lang==='te-IN')s=s.replace(/(\d{1,2})\s*(?:వ\s*తేదీ|వ\s*తేదీన|వ|తేదీన|తేదీ|న)(?![\p{L}\p{M}])/gu,'$1th ').replace(/తేదీన|తేదీ/g,' ');
+ if(lang==='kn-IN')s=s.replace(/(\d{1,2})\s*(?:ನೇ\s*ತಾರೀಕು|ನೇ\s*ತಾರೀಖು|ನೇ|ರಂದು|ತಾರೀಕು|ತಾರೀಖು)(?![\p{L}\p{M}])/gu,'$1th ').replace(/ತಾರೀಕು|ತಾರೀಖು/g,' ');
+ if(lang==='hi-IN')s=s.replace(/(\d{1,2})\s*(?:वीं|वें|वां|तारीख़|तारीख)(?![\p{L}\p{M}])/gu,'$1th ').replace(/तारीख़|तारीख/g,' ');
+ if(lang==='ta-IN')s=s.replace(/(\d{1,2})\s*(?:ஆம்\s*தேதி|ஆம்|ம்\s*தேதி|ம்|அன்று|தேதி)(?![\p{L}\p{M}])/gu,'$1th ').replace(/தேதி/g,' ');
+ // A native ordinal/date marker without a month is a day of the current or previous month.
+ if(!VOICE_MONTHS.some(m=>new RegExp('\\b'+m+'\\b').test(s)))s=s.replace(/\b(\d{1,2}th)\b/g,'on $1');
+ s=s.replace(/(?<![\d/])\b(\d{1,2}\/\d{1,2})\b(?![\d/])/g,'on $1');
+ // Normalize remaining words used by the existing transaction classifier.
+ for(const [pattern,english] of VOICE_NATIVE_TERMS[lang])s=s.replace(pattern,' '+english+' ');
+ return s.replace(/\s+/g,' ').trim();
+}
+
 // Voice dates: remove the date phrase before extracting the transaction amount.
 function voiceDateParts(text, reference=today()) {
   const [y,m,d]=reference.split('-').map(Number);
@@ -1844,27 +1942,36 @@ function voiceAmount(s) {
   return numbers[0]??null;
 }
 
-function parseSpeech(txt) {
-  const parsed = voiceDateParts(txt), s = parsed.remainder, amount = voiceAmount(s); if (amount===null) return null;
-  const type = /credit card (bill|payment)|card bill|bill settlement/.test(s) ? 'transfer' : /invest|\bsip\b|mutual fund|stock|shares|fixed deposit|\bfd\b|\brd\b|\bgold\b|\bppf\b|\bnps\b/.test(s) ? 'invest' : /\b(got|received|credited|salary|pension|interest|allowance|income)\b|from (my )?sons?\b/.test(s) ? 'income' : 'expense';
+function parseSpeech(txt,lang='en-IN') {
+  const normalized=voiceNormalize(txt,lang);
+  const parsed = voiceDateParts(normalized), s = lang==='en-IN' ? voiceWordsToNumbers(parsed.remainder,lang) : parsed.remainder, amount = voiceAmount(s); if (amount===null) return null;
+  if(lang!=='en-IN'&&!parsed.date&&VOICE_MONTHS.some(m=>new RegExp('\\b'+m+'\\b').test(normalized)))throw Error('The spoken month was heard, but the date was unclear. Say a complete date.');
+  const type = /credit card (bill|payment)|card bill|bill settlement|\btransfer(?:red)?\b/.test(s) ? 'transfer' : /invest|\bsip\b|mutual fund|stock|shares|fixed deposit|\bfd\b|\brd\b|\bgold\b|\bppf\b|\bnps\b/.test(s) ? 'invest' : /\b(got|received|credited|salary|pension|interest|allowance|income)\b|from (my )?sons?\b/.test(s) ? 'income' : 'expense';
   const category = (MAP[type].find(([, r]) => r.test(s)) || [DEFCAT[type] || 'Other'])[0];
   const date = parsed.date || defaultDate();
   return { id: uid(), type, amount, date, title: txt.trim().replace(/^./, c => c.toUpperCase()), category, mode: guessMode(s), notes: 'Voice', recurring: false };
 }
+const voiceLangSelect=$('#voiceLang');
+try{const saved=localStorage.getItem(BASE+':voice-language');if(Object.prototype.hasOwnProperty.call(VOICE_LANGS,saved))voiceLangSelect.value=saved;}catch{}
+voiceLangSelect.addEventListener('change',()=>{try{localStorage.setItem(BASE+':voice-language',voiceLangSelect.value);}catch{}});
+let voiceActive=false;
 $('#micBtn').onclick = () => {
   if (!SR) { toast('Voice entry needs Chrome, Edge or Safari'); return; }
-  const r = new SR(), btn = $('#micBtn'); r.lang = 'en-IN'; r.interimResults = false;
+  if(voiceActive||!CUR||busy)return;
+  const owner=targetUid, lang=Object.prototype.hasOwnProperty.call(VOICE_LANGS,voiceLangSelect.value)?voiceLangSelect.value:'en-IN';
+  const r = new SR(), btn = $('#micBtn'); r.lang = lang; r.interimResults = false; r.continuous=false; voiceActive=true; voiceLangSelect.disabled=true;
   r.onstart = () => { btn.classList.add('listening'); btn.textContent = 'Listening…'; };
-  r.onend = () => { btn.classList.remove('listening'); btn.textContent = '🎤 Speak'; };
-  r.onerror = e => toast(e.error === 'not-allowed' ? 'Allow microphone access to use voice entry' : 'Could not hear that, try again');
+  r.onend = () => { voiceActive=false; voiceLangSelect.disabled=false; btn.classList.remove('listening'); btn.textContent = '🎤 Speak'; };
+  r.onerror = e => {voiceActive=false;voiceLangSelect.disabled=false;btn.classList.remove('listening');btn.textContent='🎤 Speak';toast(e.error === 'not-allowed' ? 'Allow microphone access to use voice entry' : e.error==='language-not-supported'?'This browser does not support voice recognition for '+VOICE_LANGS[lang]+'. Try another browser or enter the transaction manually.':'Voice recognition could not complete. Try again.');};
   r.onresult = e => {
+    if(!CUR||busy||owner!==targetUid||owner!==CUR.uid)return;
     const heard = e.results[0][0].transcript; let rec;
-    try { rec = parseSpeech(heard); } catch (err) { toast(err.message + ' Nothing was saved.'); return; }
-    if (!rec) { toast(`Heard "${heard}" but no amount. Try "spent 250 on groceries"`); return; }
+    try { rec = parseSpeech(heard,lang); } catch (err) { toast(err.message + ' Nothing was saved.'); return; }
+    if (!rec) { toast(`Heard "${heard}" but could not identify the amount. Say the amount in rupees and the date.`); return; }
     S.tx.push(rec); save(); T.ym = rec.date.slice(0, 7); render();
     toast(`${rec.type === 'income' ? 'Income' : rec.type === 'invest' ? 'Invested' : rec.type === 'transfer' ? 'Transferred' : 'Spent'} ${fmt(rec.amount)} · ${rec.category} · ${new Date(rec.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`, 'Undo', () => { S.tx = S.tx.filter(t => t.id !== rec.id); save(); render(); });
   };
-  r.start();
+  try{r.start();}catch(e){voiceActive=false;voiceLangSelect.disabled=false;toast('Could not start voice recognition. Try again.');}
 };
 if (!SR) $('#micBtn').title = 'Not supported in this browser';
 
