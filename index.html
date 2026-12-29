@@ -1086,6 +1086,39 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
 }
 @media(max-width:380px){.fi-family-kpis{grid-template-columns:minmax(0,1fr);}}
 
+/* Persistent account controls, independent of the scrolling navigation sidebar. */
+body.locked .account-bar { display: none; }
+.account-bar { position:sticky; top:0; z-index:42; background:#12243c; color:#fff; border-bottom:1px solid #ffffff26; box-shadow:0 3px 12px #14243d16; }
+.account-bar .toolbar-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:9px; width:100%; max-width:1550px; margin:0 auto; border:0; padding:10px clamp(14px,3vw,42px); }
+.account-bar .account-summary { flex:1 1 160px; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.account-bar #userLabel { color:#f2f7ff; font-size:.86rem; font-weight:650; max-width:100%; overflow-wrap:anywhere; }
+.account-bar #cloudStatus { color:#a9e4cb; font-size:.73rem; overflow-wrap:anywhere; }
+.account-bar #cloudStatus[data-state="warning"] {color:#ffd184;}
+.account-bar #cloudStatus[data-state="pending"] {color:#c6d9f3;}
+.account-bar .btn { width:auto; min-height:44px; flex:0 0 auto; white-space:normal; text-align:center; justify-content:center; padding:9px 16px; }
+.account-bar .btn-ghost { background:#ffffff12; border-color:#ffffff35; color:#fff; }
+.account-bar .btn-ghost:hover { background:#ffffff26; }
+.account-bar .btn-ghost:focus-visible {outline:2px solid #93bfff;outline-offset:2px;}
+.account-bar #logoutBtn {margin:0;}
+.account-bar #retrySave {max-width:100%;overflow-wrap:anywhere;}
+html {scroll-padding-top:calc(var(--account-bar-height,72px) + 12px);}
+.view-banner {top:var(--account-bar-height,72px);}
+@media (max-width:900px) {
+ .account-bar .toolbar-actions {padding:9px 12px;}
+ .account-bar .account-summary {flex:1 1 180px;}
+ .account-bar .btn {padding:9px 15px;}
+ .view-banner {top:auto;}
+}
+@media (max-width:600px) {
+ .account-bar .toolbar-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px;}
+ .account-bar .account-summary {grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;}
+ .account-bar .account-summary > * {min-width:0;}
+ .account-bar #userLabel {font-size:.79rem;flex:1 1 110px;}
+ .account-bar #cloudStatus {font-size:.70rem;flex:0 1 auto;text-align:right;}
+ .account-bar .btn {width:100%;min-width:0;min-height:44px;font-size:.87rem;padding:7px 4px;}
+ .account-bar #retrySave {grid-column:1/-1;}
+}
+
 </style>
 </head>
 <body class="locked">
@@ -1103,25 +1136,10 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
     </form>
   </div>
 
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">₹</div>
-        <div>
-          <h1>Monthly Finance</h1>
-          <p>Personal Income &amp; Expenditure Ledger · Firebase Beta</p>
-        </div>
-      </div>
-
-      <div class="month-controls" aria-label="Select Month">
-        <button type="button" class="icon-btn" id="prevMonthBtn" title="Previous month" aria-label="Previous month">&lsaquo;</button>
-        <input type="month" id="monthPicker" class="month-input" aria-label="Choose month" />
-        <button type="button" class="icon-btn" id="nextMonthBtn" title="Next month" aria-label="Next month">&rsaquo;</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="thisMonthBtn">This Month</button>
-      </div>
-
-      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a><a href="#healthHeading">Financial health</a><a href="#monthlyInsightsHeading">Monthly insights</a><a href="#familyPlanningHeading">Family Finance Planning</a></nav><div class="toolbar-actions">
-        <span class="muted-label user-label" id="userLabel"></span><button type="button" class="btn btn-primary btn-sm" id="cloudSave">Save to cloud</button><button type="button" class="btn btn-ghost btn-sm" id="cloudLoad">Reload cloud</button><span class="muted-label" id="cloudStatus" role="status"></span>
+  <section class="account-bar" aria-label="Account controls">
+      <div class="toolbar-actions">
+        <div class="account-summary"><span class="muted-label user-label" id="userLabel"></span><span class="muted-label" id="cloudStatus" role="status"></span></div>
+        <button type="button" class="btn btn-primary btn-sm" id="cloudSave">Save to cloud</button><button type="button" class="btn btn-ghost btn-sm" id="cloudLoad">Reload cloud</button>
         <select id="currencySelect" class="select-compact" aria-label="Currency">
           <option value="INR">₹ INR</option>
           <option value="USD">$ USD</option>
@@ -1143,6 +1161,26 @@ body:not(.locked){padding-left:236px}.topbar{position:fixed;inset:0 auto 0 0;wid
         <button type="button" class="btn btn-ghost btn-sm" id="importCsvBtn" title="Import entries from a CSV file">Import CSV</button>
         <input type="file" id="importFile" accept=".csv,text/csv" class="visually-hidden-input" />
       </div>
+  </section>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">₹</div>
+        <div>
+          <h1>Monthly Finance</h1>
+          <p>Personal Income &amp; Expenditure Ledger · Firebase Beta</p>
+        </div>
+      </div>
+
+      <div class="month-controls" aria-label="Select Month">
+        <button type="button" class="icon-btn" id="prevMonthBtn" title="Previous month" aria-label="Previous month">&lsaquo;</button>
+        <input type="month" id="monthPicker" class="month-input" aria-label="Choose month" />
+        <button type="button" class="icon-btn" id="nextMonthBtn" title="Next month" aria-label="Next month">&rsaquo;</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="thisMonthBtn">This Month</button>
+      </div>
+
+      <nav class="side-nav" aria-label="Dashboard navigation"><span class="eyebrow">WORKSPACE</span><a href="#dashboardTop">Overview</a><a href="#formHeading">Add transaction</a><a href="#ledgerHeading">Transactions</a><a href="#reportsCard">Reports</a><a href="#goalsHeading">Savings goals</a><a href="#healthHeading">Financial health</a><a href="#monthlyInsightsHeading">Monthly insights</a><a href="#familyPlanningHeading">Family Finance Planning</a></nav>
     </div>
   </header>
   <div class="view-banner hidden" id="viewBanner" role="status">Viewing and editing <b id="viewName"></b>’s data as administrator. <button type="button" class="link-btn" id="backToMine">Back to my data</button></div>
@@ -2383,7 +2421,7 @@ function updateCloudStatus() {
 }
 function recordRef() { return fs.doc(db, 'ledgers', targetUid); }
 function setBusy(v) {
- busy = v; $('main').inert = v; $('.topbar').inert = v; $('#settingsDialog').inert=v; $('.toast')?.querySelector('button')?.toggleAttribute('disabled',v);
+ busy = v; $('main').inert = v; $('.topbar').inert = v; $('.account-bar').inert = v; $('#settingsDialog').inert=v; $('.toast')?.querySelector('button')?.toggleAttribute('disabled',v);
  updateCloudStatus();
 }
 function decodeLedger(snap) {
@@ -2468,6 +2506,9 @@ $('#closeUsers').onclick=()=>$('#usersModal').classList.remove('open');
 // Preserve original controls, handlers and access checks; reorganize the interface.
 const settings=$('#settingsDialog');
 const toolbar=$('.toolbar-actions');
+const accountBar=$('.account-bar');
+if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>document.documentElement.style.setProperty('--account-bar-height', Math.ceil(accountBar.getBoundingClientRect().height)+'px')).observe(accountBar);
+
 const settingsBtn=document.createElement('button'); settingsBtn.id='settingsBtn'; settingsBtn.type='button';settingsBtn.className='btn btn-ghost btn-sm';settingsBtn.textContent='Settings';toolbar.insertBefore(settingsBtn,$('#logoutBtn'));
 const retry=document.createElement('button');retry.id='retrySave';retry.type='button';retry.className='btn btn-primary btn-sm hidden';retry.textContent='Retry save';toolbar.append(retry);
 retry.onclick=()=>$('#cloudSave').click();
