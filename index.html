@@ -1124,11 +1124,365 @@ html {scroll-padding-top:calc(var(--account-bar-height,72px) + 12px);}
 #voiceLang{width:150px;max-width:100%;min-width:0;min-height:44px;background:var(--bg-card);color:var(--ink-900)}
 .voice-controls #micBtn{min-height:44px;white-space:normal}
 @media(max-width:760px){.voice-controls{flex:1 0 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:8px}.voice-controls #voiceLang,.voice-controls #micBtn{width:100%;min-width:0;max-width:100%;font-size:16px;min-height:44px}}
+
+/* ==========================================================================
+   MONTHLY FINANCE — signature blue visual system (presentation only)
+   ========================================================================== */
+:root {
+  --bg-page:#edf3fc; --bg-card:#fff; --bg-soft:#f6f9ff;
+  --ink-900:#142746; --ink-700:#354a66; --ink-500:#586d89;
+  --ink-300:#b6c8e1; --ink-200:#d9e4f3; --ink-100:#eaf0f9;
+  --brand:#1758bc; --brand-dark:#0b2b60; --brand-soft:#e6f0ff;
+  --cta:#1a60d2; --cta-dark:#1349aa; --pill-on:#1a60d2;
+  --income:#167848; --income-soft:#e6f5e9;
+  --expense:#bb4050; --expense-soft:#fcecef;
+  --amber:#a96b16; --invest:#6354ae;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:22px;
+  --shadow-sm:0 3px 6px #173d7905,0 12px 28px #173d790a;
+  --shadow-md:0 18px 60px #173d7925;
+  --nav-bg:#0c2147; --nav-text:#e1edff; --nav-muted:#b6cceb;
+  --nav-rule:#ffffff19; --hero-bg:#e0ebff;
+  --savings-bg:#1a63df; --savings-main:#f5f9ff; --savings-muted:#d5e6ff;
+  --accent:#86c8ff;
+}
+:root[data-theme="dark"] {
+  --bg-page:#0d172b; --bg-card:#16243b; --bg-soft:#1c2e49;
+  --ink-900:#edf4ff; --ink-700:#cddcf1; --ink-500:#a2b6d4;
+  --ink-300:#405b7e; --ink-200:#2c4160; --ink-100:#253a57;
+  --brand:#83b9ff; --brand-dark:#0b2b60; --brand-soft:#233f68;
+  --cta:#a4ccff; --cta-dark:#85b7fa; --pill-on:#315b9a;
+  --income:#9be0aa; --income-soft:#294b34;
+  --expense:#ffa3ae; --expense-soft:#512d36;
+  --amber:#ecc481; --invest:#c1b2fa;
+  --shadow-sm:0 3px 8px #0002; --shadow-md:0 18px 55px #0005;
+  --hero-bg:#203b67; --savings-bg:#245fcc;
+}
+body,h1,h2,h3,.brand-icon,.kpi-value,.plan-big {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body {line-height:1.55; -webkit-font-smoothing:antialiased;}
+h1,h2,h3 {letter-spacing:-.035em; line-height:1.25;}
+button,input,select,textarea {font:inherit;}
+button {touch-action:manipulation;}
+::selection {background:var(--brand-soft);color:var(--ink-900);}
+:focus-visible,.btn:focus-visible,summary:focus-visible,input:focus-visible {
+  outline:2px solid var(--brand);outline-offset:3px;
+}
+.btn {font-weight:650;letter-spacing:-.01em;min-height:40px;border-radius:11px;}
+.btn-primary {background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 3px 8px #1349aa25;}
+.btn-primary:hover {background:var(--cta-dark);border-color:var(--cta-dark);color:#fff;}
+:root[data-theme="dark"] .btn-primary,:root[data-theme="dark"] .btn-primary:hover {color:#0c2a56;}
+.btn-ghost,.icon-btn {border-color:var(--ink-200);background:var(--bg-card);}
+.btn-ghost:hover,.icon-btn:hover {background:var(--bg-soft);border-color:var(--ink-300);}
+.select-compact,.search-input,.field input,.field select,.goal-form input,.bud-form input,.bud-form select,.bill-form input,.bill-form select {
+  border-radius:10px;border-color:var(--ink-200);background:var(--bg-soft);
+}
+.field input:focus,.field select:focus {background:var(--bg-card);border-color:var(--brand);}
+.field.bad input,.field.bad select {border-color:var(--expense);}
+.field label,.field>span {font-weight:650;color:var(--ink-700);font-size:.8rem;}
+/* A coherent, quiet navigation area; account access stays pinned. */
+.topbar {background:var(--nav-bg);color:var(--nav-text);border-right:1px solid var(--nav-rule);}
+.topbar-inner {padding:28px 17px;gap:26px;}
+.topbar .brand {align-items:center;gap:11px;}
+.topbar .brand-icon,.login-card .brand-icon {
+  background:linear-gradient(145deg,#d2e8ff,#8cbdff);
+  color:#123a78;border-radius:14px;box-shadow:0 5px 18px #0002;
+  font-size:1.45rem;font-weight:750;
+}
+:root[data-theme="dark"] .topbar .brand-icon,:root[data-theme="dark"] .login-card .brand-icon {color:#123a78;}
+.topbar .brand h1 {font-size:1.1rem;color:#f5f9ff;letter-spacing:-.035em;}
+.topbar .brand p,.topbar .eyebrow {color:var(--nav-muted);}
+.topbar .brand p {font-size:.68rem;}
+.topbar .month-controls {background:#ffffff0c;border:1px solid #ffffff26;border-radius:14px;padding:8px 6px;}
+.topbar .month-controls .icon-btn {color:#eaf3ff;background:#ffffff0b;border-color:#ffffff24;}
+.topbar .month-input {color:#fff;}
+.topbar .btn-ghost {background:#ffffff0b;border-color:#ffffff24;color:#f0f6ff;}
+.topbar .btn-ghost:hover {background:#ffffff20;}
+.side-nav {gap:5px;}
+.side-nav a {position:relative;display:flex;align-items:center;gap:9px;color:var(--nav-text);border-radius:11px;padding:11px 10px;font-size:.86rem;font-weight:550;line-height:1.35;border:1px solid transparent;}
+.side-nav a::before {content:"";display:block;flex:0 0 6px;width:6px;height:6px;border:1px solid #87b8f9;border-radius:2px;transform:rotate(45deg);}
+.side-nav a:hover,.side-nav a:focus-visible {background:#83b6ff20;color:#fff;border-color:#ffffff15;}
+.side-nav a:hover::before,.side-nav a:focus-visible::before {background:#83b6ff;}
+.topbar .eyebrow {letter-spacing:.12em;font-size:.65rem;}
+.account-bar {background:var(--bg-card);border-bottom:1px solid var(--ink-200);color:var(--ink-900);box-shadow:0 4px 16px #173d790a;}
+.account-bar .toolbar-actions {padding:10px clamp(12px,3vw,40px);gap:8px;}
+.account-bar #userLabel {color:var(--ink-900);font-size:.88rem;}
+.account-bar #cloudStatus {color:var(--income);font-size:.75rem;}
+.account-bar #cloudStatus[data-state="warning"] {color:var(--amber);}
+.account-bar #cloudStatus[data-state="pending"] {color:var(--ink-500);}
+.account-bar #cloudStatus::before {content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;}
+.account-bar .btn-ghost {background:var(--bg-soft);border-color:var(--ink-200);color:var(--ink-900);}
+.account-bar .btn-ghost:hover {background:var(--brand-soft);border-color:var(--ink-300);}
+.account-bar #budgetBtn {background:var(--brand-soft);color:var(--brand);border-color:var(--ink-200);}
+.account-bar #logoutBtn {color:var(--expense);background:transparent;}
+.account-bar .btn-ghost:focus-visible {outline-color:var(--brand);}
+/* Overview: a soft, editorial banner and a distinct net savings card. */
+.main-wrap {padding-top:24px;}
+.dashboard-heading {
+  background:linear-gradient(115deg,var(--hero-bg),var(--bg-card));
+  border:1px solid var(--ink-200);border-radius:24px;padding:24px 27px;margin-bottom:20px;
+  min-height:130px;position:relative;isolation:isolate;overflow:hidden;
+}
+.dashboard-heading::after {
+  content:"";position:absolute;z-index:-1;right:8%;top:50%;width:240px;height:240px;transform:translate(43%,-50%);
+  border-radius:50%;border:1px solid var(--ink-300);opacity:.32;
+  box-shadow:0 0 0 26px var(--hero-bg),0 0 0 27px var(--ink-300),0 0 0 54px var(--hero-bg);
+  pointer-events:none;
+}
+.dashboard-heading h2 {font-size:clamp(1.9rem,3.1vw,2.65rem);margin:4px 0 7px;letter-spacing:-.055em;font-weight:760;}
+.dashboard-heading .eyebrow {color:var(--brand);font-size:.67rem;}
+.dashboard-heading p {color:var(--ink-700);font-size:.91rem;}
+.dashboard-heading .btn {flex-shrink:0;padding:12px 18px;min-height:46px;}
+.kpi-grid {gap:14px;}
+.kpi-card {border:1px solid var(--ink-200);border-radius:20px;padding:19px 17px;position:relative;overflow:hidden;min-height:148px;box-shadow:var(--shadow-sm);}
+.kpi-card:nth-child(1),.kpi-card:nth-child(2),.kpi-card:nth-child(3),.kpi-card:nth-child(4) {border-top-color:var(--ink-200);}
+.kpi-head {font-size:.82rem;font-weight:650;margin-bottom:13px;align-items:center;gap:5px;color:var(--ink-700);flex-wrap:wrap;}
+.kpi-head>span:first-child {min-width:0;overflow-wrap:anywhere;}
+.kpi-value {font-size:clamp(1.45rem,2.25vw,2rem);font-weight:780;letter-spacing:-.045em;line-height:1.2;margin-bottom:8px;}
+.kpi-value-sm {font-size:clamp(1.1rem,1.8vw,1.5rem);line-height:1.25;}
+.kpi-sub {font-size:.77rem;line-height:1.45;}
+.kpi-card:nth-child(3) {background:linear-gradient(140deg,var(--savings-bg),#103b92);border-color:#3a78d7;color:var(--savings-main);}
+.kpi-card:nth-child(3) .kpi-head,.kpi-card:nth-child(3) .kpi-sub {color:var(--savings-muted);}
+.kpi-card:nth-child(3) .pill-neutral {background:#ffffff17;color:#f1f6ff;}
+.kpi-card:nth-child(3) .kpi-value {color:#f7fbff;}
+.kpi-card:nth-child(3) .kpi-value.text-income {color:#d5f9e7;}
+.kpi-card:nth-child(3) .kpi-value.text-expense {color:#ffc1c6;}
+.pill {font-size:.7rem;line-height:1.5;padding:3px 8px;}
+.budget-track,.fi-track,.meter,.cat-track {background:var(--ink-100);border-radius:999px;}
+/* Financial intelligence — richer information hierarchy, without changing any calculations. */
+.card {border:1px solid var(--ink-200);border-radius:22px;padding:22px;box-shadow:var(--shadow-sm);}
+.card-header {gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+.card-header h2 {font-size:1.2rem;letter-spacing:-.035em;font-weight:740;}
+.card-header .card-sub {margin-top:4px;}
+.card-sub,.muted-label {color:var(--ink-500);font-size:.81rem;}
+.fi-card {margin-bottom:18px;}
+#financialHealthCard {border-top:3px solid var(--brand);}
+.fi-health {gap:24px;grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr);}
+.fi-score-box {background:linear-gradient(145deg,var(--brand-soft),var(--bg-soft));border-color:var(--ink-200);padding:22px 16px;border-radius:20px;}
+.fi-ring {width:154px;max-width:100%;margin:0 auto 15px;}
+.fi-ring-inner {width:calc(100% - 22px);background:var(--bg-card);box-shadow:0 1px 10px #1539760b;}
+.fi-ring-inner strong {font-size:2.75rem;font-weight:780;letter-spacing:-.06em;}
+.fi-score-status {font-size:1.13rem;letter-spacing:-.025em;}
+.fi-score-note {max-width:280px;margin:6px auto 0;}
+.fi-metric-top {font-weight:650;}
+.fi-track {height:8px;}
+.fi-history {gap:10px;}
+.fi-history-item {background:var(--bg-soft);border:1px solid var(--ink-200);border-radius:13px;padding:12px;}
+.fi-history-item strong {font-size:1.35rem;letter-spacing:-.035em;}
+.fi-details {margin-top:18px;padding-top:14px;}
+.fi-insights {gap:12px;}
+.fi-insight {background:var(--bg-soft);border:1px solid var(--ink-200);border-left:4px solid var(--brand);border-radius:14px;padding:15px 16px;}
+.fi-insight[data-tone="good"] {border-left-color:var(--income);background:var(--income-soft);}
+.fi-insight[data-tone="bad"] {border-left-color:var(--expense);background:var(--expense-soft);}
+.fi-insight[data-tone="warn"] {border-left-color:var(--amber);}
+.fi-insight h3 {font-size:.98rem;letter-spacing:-.02em;}
+.fi-insight p {line-height:1.55;}
+.fi-family-kpis {gap:11px;}
+.fi-family-kpi {padding:15px;border-radius:14px;line-height:1.5;}
+.fi-family-kpi strong {font-size:1.36rem;letter-spacing:-.035em;margin-top:5px;}
+.fi-family-status {border:1px solid var(--ink-200);border-radius:13px;padding:14px;}
+.empty-state {background:var(--bg-soft);border:1px dashed var(--ink-300);border-radius:14px;color:var(--ink-500);padding:22px 16px;}
+.plan-big {letter-spacing:-.045em;font-weight:750;}
+.plan-msg {line-height:1.55;}
+.filter-pills {gap:5px;flex-wrap:wrap;}
+.filter-pill {border-radius:9px;font-weight:650;border-color:var(--ink-200);}
+.filter-pill.active {border-color:var(--pill-on);background:var(--pill-on);color:#fff;}
+.type-toggle {background:var(--ink-100);border:1px solid var(--ink-200);border-radius:13px;}
+.type-btn {border-radius:9px;font-weight:650;}
+.voice-controls #micBtn {color:var(--brand);background:var(--brand-soft);}
+#micBtn.listening {color:var(--expense);background:var(--expense-soft);}
+.tx-item {border-radius:12px;}
+.tx-item:hover {background:var(--bg-soft);}
+.tx-title {font-weight:650;}
+.tx-action-btn {border-radius:9px;}
+.settings-dialog,.merchant-dialog,.modal-card,.fi-family-dialog {border-radius:22px;box-shadow:var(--shadow-md);}
+.settings-grid section,.um-stat,.user-row {border-radius:15px;}
+.toast {background:var(--ink-900);color:var(--bg-card);box-shadow:var(--shadow-md);}
+/* Login: brand identity, a restrained abstract motif, and a simple sign-in surface. */
+.login-screen {
+  background:var(--bg-page);grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  padding:clamp(12px,2vw,28px);gap:clamp(14px,3vw,48px);
+}
+:root[data-theme="dark"] .login-screen {background:var(--bg-page);}
+.login-intro {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:28px;
+  min-height:100%;padding:clamp(32px,5.6vw,90px);
+  background:radial-gradient(ellipse at 90% 100%,#246ddd 0,transparent 38%),linear-gradient(145deg,#0c2147 15%,#174ea9 77%,#2673df);
+}
+.login-intro::after {
+  content:"";position:absolute;z-index:-1;width:360px;aspect-ratio:1;right:-105px;bottom:-135px;
+  border:1px solid #a4d1ff55;border-radius:50%;
+  box-shadow:0 0 0 32px #a4d1ff0b,0 0 0 33px #a4d1ff44,0 0 0 65px #a4d1ff0b,0 0 0 66px #a4d1ff33,0 0 0 98px #a4d1ff08;
+  pointer-events:none;
+}
+.login-intro .eyebrow {color:#b9d9ff;letter-spacing:.16em;}
+.login-intro h2 {color:#f6faff;font-size:clamp(2.8rem,5.5vw,5.1rem);font-weight:760;letter-spacing:-.075em;line-height:1.04;margin:22px 0;}
+.login-intro p {color:#d7e7ff;font-size:1.05rem;line-height:1.6;}
+.login-feature {color:#e3efff;border-color:#d6e6ff29;padding:13px 0;display:flex;align-items:center;gap:10px;}
+.login-feature::before {content:"";width:8px;height:8px;border-radius:50%;background:#a9d3ff;flex:0 0 8px;}
+.login-card {width:100%;max-width:460px;background:var(--bg-card);border:1px solid var(--ink-200);border-radius:26px;box-shadow:var(--shadow-md);padding:clamp(24px,4vw,42px);}
+.login-card .brand-icon {width:54px;height:54px;margin-bottom:17px;}
+.login-card h1 {font-size:2.05rem;font-weight:760;letter-spacing:-.045em;}
+.login-card .card-sub {font-size:.88rem;margin:8px 0 23px;}
+.login-card .field input {min-height:46px;}
+.login-card .btn-full {min-height:48px;}
+@media(min-width:901px) and (max-width:1180px) {
+  .dashboard-grid {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:900px) {
+  .topbar-inner {padding:17px 15px;gap:15px;}
+  .topbar .brand p {font-size:.72rem;}
+  .side-nav {gap:5px;}
+  .side-nav a {background:#ffffff0a;border-color:#ffffff13;}
+  .dashboard-heading {padding:22px;}
+  .fi-health {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);}
+}
+@media(max-width:760px) {
+  .main-wrap {padding:16px 12px 32px;}
+  .dashboard-heading {padding:19px 16px;border-radius:19px;min-height:0;gap:14px;margin-bottom:14px;}
+  .dashboard-heading h2 {font-size:1.9rem;}
+  .dashboard-heading::after {display:none;}
+  .kpi-grid {gap:10px;margin-bottom:15px;}
+  .kpi-card {padding:14px 13px;border-radius:16px;min-height:126px;}
+  .kpi-head {margin-bottom:10px;font-size:.78rem;}
+  .kpi-value {font-size:clamp(1.3rem,4.7vw,1.65rem);}
+  .kpi-value-sm {font-size:1.13rem;}
+  .card {padding:16px;border-radius:17px;}
+  .card-header h2 {font-size:1.13rem;}
+  .fi-health {grid-template-columns:minmax(0,1fr);gap:16px;}
+  .fi-score-box {padding:17px 14px;}
+  .fi-history-item {padding:8px;}
+  .fi-history-item strong {font-size:1.12rem;}
+  .fi-family-kpi {padding:11px;}
+  .fi-family-kpi strong {font-size:1.17rem;}
+  .btn,.icon-btn {min-height:44px;}
+  .account-bar .toolbar-actions {padding:8px 10px;gap:6px;}
+  .account-bar .btn {min-width:0;}
+  .login-screen {padding:12px;gap:12px;}
+  .login-intro {min-height:0;border-radius:20px;}
+  .login-card {max-width:430px;margin:auto;}
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea {font-size:16px;}
+}
+@media(max-width:600px) {
+  .login-screen {display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;}
+  .login-intro {padding:25px 22px;}
+  .login-intro h2 {font-size:2.55rem;margin:10px 0;}
+  .login-intro p {font-size:.9rem;margin:0;}
+  .login-feature {display:none;}
+  .login-card {width:100%;margin:0 auto;padding:23px 20px;border-radius:20px;}
+  .login-card h1 {font-size:1.72rem;}
+  .login-card .card-sub {margin-bottom:17px;}
+  .account-bar .btn {padding:7px 4px;}
+}
+@media(max-width:420px) {
+  .kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .kpi-card {min-height:122px;padding:12px 10px;}
+  .kpi-head {flex-direction:column;align-items:flex-start;gap:4px;}
+  .kpi-value {font-size:1.35rem;}
+  .kpi-value-sm {font-size:1.04rem;}
+}
+@media(max-width:340px) {.kpi-grid{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*{transition:none!important;}}
+
+
+/* Signature blue details. Semantic income/expense tones stay green/red. */
+.topbar {background:linear-gradient(165deg,#102852 0%,#0a1d40 78%);}
+.topbar .brand-icon,.login-card .brand-icon {
+  background:linear-gradient(145deg,#d4eaff 0%,#91bdff 60%,#6fa4f4 100%);
+}
+.dashboard-heading {
+  background:radial-gradient(ellipse at 100% 10%,#a7c8fa44 0%,transparent 60%),linear-gradient(115deg,var(--hero-bg),var(--bg-card));
+}
+.dashboard-heading::after {opacity:.45;}
+.dashboard-heading .btn {
+  background:linear-gradient(135deg,#2474e8,#174fb6);
+  border-color:#1b5ac5;color:#fff;
+  box-shadow:0 5px 14px #1760d328;
+}
+.dashboard-heading .btn:hover {background:linear-gradient(135deg,#1b65d5,#12459e);}
+:root[data-theme="dark"] .dashboard-heading .btn,
+:root[data-theme="dark"] .dashboard-heading .btn:hover {color:#fff;}
+.kpi-card:nth-child(3) {
+  background:radial-gradient(ellipse at 110% -10%,#629fff77,transparent 60%),linear-gradient(145deg,var(--savings-bg),#103b92);
+  box-shadow:0 10px 22px #164da624;
+}
+.kpi-card:nth-child(3)::after {
+  content:"";position:absolute;right:-30px;bottom:-42px;width:116px;height:116px;border-radius:50%;
+  border:1px solid #ffffff26;box-shadow:0 0 0 17px #ffffff08,0 0 0 18px #ffffff13;
+  pointer-events:none;
+}
+.kpi-card:nth-child(3) .kpi-head,.kpi-card:nth-child(3) .kpi-value,.kpi-card:nth-child(3) .kpi-sub {position:relative;z-index:1;}
+#financialHealthCard {border-top:3px solid var(--brand);}
+.fi-score-box {
+  background:radial-gradient(ellipse at 100% 0%,#94bdff24,transparent 60%),linear-gradient(145deg,var(--brand-soft),var(--bg-soft));
+}
+.fi-history-item {border-top:2px solid var(--ink-300);}
+.login-intro {
+  background:radial-gradient(ellipse at 90% 100%,#2c7be7 0,transparent 45%),linear-gradient(145deg,#0b2147 10%,#123c80 62%,#236bd5 100%);
+}
+.account-bar .btn {transition:background .15s,border-color .15s;}
+@media(max-width:900px){.side-nav a{min-height:44px;}}
+@media(max-width:375px){.kpi-grid{grid-template-columns:minmax(0,1fr);}.kpi-head{flex-direction:row;align-items:center;}}
+@media(prefers-reduced-motion:reduce){.account-bar .btn{transition:none!important;}}
+
+/* Clear spending report: explicit classifications and plain-language actions. */
+.spending-report {display:grid;gap:18px;min-width:0;}
+.spending-report-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.spending-report-heading h3 {font-size:1.18rem;font-weight:740;margin:0 0 4px;letter-spacing:-.025em;}
+.spending-report-heading p {font-size:.86rem;color:var(--ink-700);line-height:1.5;}
+.spending-total {text-align:right;min-width:0;}
+.spending-total span {display:block;color:var(--ink-500);font-size:.77rem;}
+.spending-total strong {display:block;font-size:1.45rem;letter-spacing:-.035em;overflow-wrap:anywhere;}
+.spending-report .split-bar {margin:0;height:12px;}
+.spending-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.spending-summary-panel {padding:16px;border-radius:15px;border:1px solid var(--ink-200);background:var(--bg-soft);min-width:0;}
+.spending-summary-panel:first-child {background:var(--brand-soft);}
+.spending-summary-panel h4 {font-size:.93rem;font-weight:700;color:var(--ink-700);margin:0 0 7px;}
+.spending-summary-panel strong {display:block;font-size:clamp(1.35rem,2.5vw,1.85rem);font-weight:760;letter-spacing:-.04em;overflow-wrap:anywhere;}
+.spending-summary-panel p {font-size:.8rem;color:var(--ink-500);line-height:1.5;margin-top:4px;}
+.spending-report .spending-savings {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 17px;border:1px solid var(--ink-200);border-radius:15px;background:var(--bg-soft);}
+.spending-savings h4 {font-size:.9rem;font-weight:700;line-height:1.4;}
+.spending-savings p {font-size:.78rem;color:var(--ink-500);margin-top:4px;}
+.spending-savings strong {color:var(--income);font-size:1.55rem;font-weight:760;letter-spacing:-.035em;overflow-wrap:anywhere;min-width:0;}
+.spending-how {padding-top:3px;}
+.spending-how h3 {font-size:1.05rem;letter-spacing:-.025em;margin:0 0 5px;}
+.spending-how p {font-size:.86rem;color:var(--ink-700);line-height:1.55;}
+.spending-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;}
+.spending-list {border:1px solid var(--ink-200);border-radius:16px;overflow:hidden;min-width:0;}
+.spending-list-head {padding:13px 15px;background:var(--bg-soft);border-bottom:1px solid var(--ink-200);}
+.spending-list[data-kind="essential"] .spending-list-head {background:var(--brand-soft);}
+.spending-list-head h4 {color:var(--ink-900);font-size:.96rem;margin-bottom:3px;}
+.spending-list-head p {font-size:.8rem;color:var(--ink-700);line-height:1.45;}
+.spending-list-body {padding:0 13px 6px;}
+.spending-group-name {font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--ink-500);margin:13px 0 4px;text-transform:uppercase;}
+.spending-item {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:11px 0;border-bottom:1px solid var(--ink-200);min-width:0;}
+.spending-item:last-child {border-bottom:0;}
+.spending-item-name {font-size:.87rem;font-weight:600;color:var(--ink-900);overflow-wrap:anywhere;}
+.spending-item-value {font-size:.9rem;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0;}
+.spending-move {grid-column:1/-1;justify-self:start;display:inline-flex;gap:5px;align-items:center;border:1px solid var(--ink-200);background:var(--bg-card);color:var(--brand);border-radius:8px;min-height:36px;padding:6px 11px;font-size:.78rem;font-weight:650;white-space:normal;text-align:left;cursor:pointer;}
+.spending-move:hover,.spending-move:focus-visible {background:var(--brand-soft);border-color:var(--brand);}
+.spending-list-empty {padding:18px 5px;color:var(--ink-500);font-size:.85rem;}
+.spending-no-activity {border:1px solid var(--ink-200);border-radius:13px;background:var(--bg-card);min-width:0;}
+.spending-no-activity>summary {padding:14px 16px;cursor:pointer;font-size:.9rem;font-weight:650;color:var(--brand);min-height:44px;}
+.spending-no-activity>p {padding:0 16px 12px;color:var(--ink-500);font-size:.8rem;}
+.spending-no-activity>.spending-columns {padding:0 12px 12px;}
+@media(max-width:760px){
+ .spending-report {gap:14px;}
+ .spending-report-heading {gap:8px;}
+ .spending-total {text-align:left;}
+ .spending-summary-panel {padding:13px;}
+ .spending-summary-panel strong {font-size:1.3rem;}
+ .spending-columns {grid-template-columns:minmax(0,1fr);gap:11px;}
+ .spending-move {min-height:44px;max-width:100%;}
+ .spending-item {grid-template-columns:minmax(0,1fr) minmax(0,.65fr);}
+}
+@media(max-width:390px){.spending-summary{grid-template-columns:minmax(0,1fr);}}
+
 </style>
 </head>
 <body class="locked">
   <div id="loginScreen" class="login-screen">
-    <aside class="login-intro"><span class="eyebrow">MONTHLY FINANCE</span><h2>Make every month count.</h2><p>A clearer view of your income, spending and savings.</p><div class="login-feature">01 &nbsp; Track your everyday spending</div><div class="login-feature">02 &nbsp; Understand your financial habits</div><div class="login-feature">03 &nbsp; Plan for what matters next</div></aside>
+    <aside class="login-intro"><span class="eyebrow">MONTHLY FINANCE</span><h2>Make every month count.</h2><p>A clearer view of your income, spending and savings.</p><div class="login-feature">Track your everyday spending</div><div class="login-feature">Understand your financial habits</div><div class="login-feature">Plan for what matters next</div></aside>
     <form id="loginForm" class="login-card" autocomplete="on">
       <div class="brand-icon" aria-hidden="true">₹</div>
       <h1>Monthly Finance</h1>
@@ -1247,7 +1601,7 @@ html {scroll-padding-top:calc(var(--account-bar-height,72px) + 12px);}
           <button type="button" class="filter-pill active" data-report="cashflow">Cash flow</button>
           <button type="button" class="filter-pill" data-report="utility">Utility trends</button>
           <button type="button" class="filter-pill" data-report="due">Due tracker</button>
-          <button type="button" class="filter-pill" data-report="split">Fixed vs flexible</button>
+          <button type="button" class="filter-pill" data-report="split">Essential vs flexible</button>
         </div>
       </div>
       <div id="reportBody"></div>
@@ -2238,12 +2592,37 @@ function repSplit() {
   const tot = F + D;
   if (!tot) return '<div class="empty-state">No expenses for ' + mLabel(T.ym) + ' yet.</div>';
   const I = sumBy(T.ym, t => t.type === 'income'), pct = I ? F / I * 100 : null;
-  return `<div class="split-bar" role="img" aria-label="Essential ${Math.round(F / tot * 100)}%, flexible ${Math.round(D / tot * 100)}%"><i style="width:${F / tot * 100}%;background:#4f7cc4"></i><i style="width:${D / tot * 100}%;background:#c3c8d0"></i></div>
-  <div class="plan-grid"><div><div class="plan-label"><i class="dot" style="background:#4f7cc4"></i>Essential / fixed</div><div class="plan-big">${fmt(F)}</div><div class="kpi-sub">${Math.round(F / tot * 100)}% of spending${pct !== null ? ' · ' + Math.round(pct) + '% of income' : ''}</div></div>
-  <div><div class="plan-label"><i class="dot" style="background:#c3c8d0"></i>Flexible / lifestyle</div><div class="plan-big">${fmt(D)}</div><div class="kpi-sub">${Math.round(D / tot * 100)}% of spending</div></div>
-  <div><div class="plan-label">If you needed to cut back</div><div class="plan-big">${fmt(D * 0.25)}</div><div class="kpi-sub">saved by trimming flexible spending 25%</div></div></div>
-  ${Object.entries(GROUPS).map(([g, l]) => `<div class="split-group"><div class="split-gname">${esc(g)}</div><div class="split-cats">${l.map(c => `<button type="button" class="filter-pill ${fx.has(c) ? 'active' : ''}" data-togglefixed="${esc(c)}" aria-pressed="${fx.has(c)}" title="Click to move between essential and flexible">${esc(c)}${by[c] ? ': ' + fmt(by[c]) : ''}</button>`).join('')}</div></div>`).join('')}
-  <p class="card-sub">Filled categories count as essential. Click a category to move it between essential and flexible.</p>`;
+  // Presentation only: group existing category buttons by their current classification
+  // and put categories without this month's spending in a collapsed section.
+  const noActivityOpen = !!document.querySelector('.spending-no-activity[open]');
+  const hasSpending = c => !!by[c];
+  const categoryRows = (essential, active) => Object.entries(GROUPS).map(([g, l]) => {
+    const categories = l.filter(c => fx.has(c) === essential && hasSpending(c) === active);
+    if (!categories.length) return '';
+    return '<div class="spending-group-name">'+esc(g)+'</div>'+categories.map(c => {
+      const destination = essential ? 'flexible' : 'essential';
+      return '<div class="spending-item"><span class="spending-item-name">'+esc(c)+'</span><span class="spending-item-value">'+esc(fmt(by[c] || 0))+'</span><button type="button" class="spending-move" data-togglefixed="'+esc(c)+'" aria-label="'+esc('Move '+c+' to '+destination+' expenses')+'">Move to '+destination+' <span aria-hidden="true">↔</span></button></div>';
+    }).join('');
+  }).join('');
+  const categoryPanel = (essential, active) => {
+    const rows = categoryRows(essential, active);
+    const name = essential ? 'Essential expenses' : 'Flexible expenses';
+    const description = essential ? 'Expenses you consider necessary.' : 'Expenses you may be able to adjust.';
+    return '<section class="spending-list" data-kind="'+(essential?'essential':'flexible')+'"><div class="spending-list-head"><h4>'+name+'</h4><p>'+description+'</p></div><div class="spending-list-body">'+(rows||'<p class="spending-list-empty">'+(active?'No recorded spending in this group this month.':'No other categories in this group.')+'</p>')+'</div></section>';
+  };
+  const noActivityCount = Object.values(GROUPS).flat().filter(c => !hasSpending(c)).length;
+  return `<div class="spending-report">
+    <div class="spending-report-heading"><div><h3>Essential vs Flexible Spending</h3><p>See what you need to spend on and what you could adjust.</p></div><div class="spending-total"><span>Total expenses this month</span><strong>${fmt(tot)}</strong></div></div>
+    <div class="split-bar" role="img" aria-label="Essential ${Math.round(F / tot * 100)}%, flexible ${Math.round(D / tot * 100)}%"><i style="width:${F / tot * 100}%;background:#4f7cc4"></i><i style="width:${D / tot * 100}%;background:#c3c8d0"></i></div>
+    <div class="spending-summary">
+      <div class="spending-summary-panel"><h4>Essential expenses</h4><strong>${fmt(F)}</strong><p>${Math.round(F / tot * 100)}% of spending${pct !== null ? ' · ' + Math.round(pct) + '% of income' : ''}<br>Rent, bills, groceries and other necessities.</p></div>
+      <div class="spending-summary-panel"><h4>Flexible expenses</h4><strong>${fmt(D)}</strong><p>${Math.round(D / tot * 100)}% of spending<br>Items you may choose to spend less on.</p></div>
+    </div>
+    <div class="spending-savings"><div><h4>What if you spent 25% less on flexible expenses?</h4><p>Example of possible savings, not money already saved.</p></div><strong>${fmt(D * 0.25)}</strong></div>
+    <div class="spending-how"><h3>Review your expenses</h3><p>Choose “Move to flexible” or “Move to essential” if a category belongs in the other group. Your choice applies to that category across months. Your recorded transactions stay unchanged.</p></div>
+    <div class="spending-columns">${categoryPanel(true,true)}${categoryPanel(false,true)}</div>
+    ${noActivityCount ? `<details class="spending-no-activity"${noActivityOpen?' open':''}><summary>Other categories — no spending this month (${noActivityCount})</summary><p>You can also change these categories even if you have not spent anything on them this month.</p><div class="spending-columns">${categoryPanel(true,false)}${categoryPanel(false,false)}</div></details>` : ''}
+  </div>`;
 }
 
 function renderReports() {
@@ -2254,7 +2633,7 @@ $('#reportTabs').onclick = e => { const b = e.target.closest('[data-report]'); i
 $('#reportBody').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.days) { T.dueDays = +b.dataset.days; renderReports(); }
-  if (b.dataset.togglefixed) { const s = fixedSet(), c = b.dataset.togglefixed; s.has(c) ? s.delete(c) : s.add(c); S.fixedCats = [...s]; save(); renderReports(); }
+  if (b.dataset.togglefixed) { const s = fixedSet(), c = b.dataset.togglefixed; s.has(c) ? s.delete(c) : s.add(c); S.fixedCats = [...s]; save(); renderReports(); toast(c + ' is now classified as ' + (s.has(c) ? 'essential' : 'flexible') + '.'); }
   if (b.dataset.delbill) { const i = S.bills.findIndex(x => x.id === b.dataset.delbill), [gone] = S.bills.splice(i, 1); save(); renderReports(); toast('Bill removed', 'Undo', () => { S.bills.splice(i, 0, gone); save(); renderReports(); }); }
   if (b.dataset.paid) {
     const bill = S.bills.find(x => x.id === b.dataset.paid), due = b.dataset.due;
